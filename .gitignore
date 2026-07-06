@@ -1,0 +1,34 @@
+# GitHub Wiki repository local files
+# GitHub Wiki 独立仓库的本地临时文件
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local drafts and generated exports
+*.tmp
+*.bak
+*.backup
+*.log
+logs/
+exports/
+
+# Do not commit packaged application artifacts into the Wiki repository.
+# 不要把安装包或便携包提交到 Wiki 仓库。
+*.msi
+*.exe
+*.dmg
+*.app
+*.deb
+*.rpm
+*.zip
+*.7z
+*.tar
+*.tar.gz

@@ -1,0 +1,19 @@
+# Normalize Wiki text files for stable rendering across platforms.
+# 统一 Wiki 文本换行，避免跨平台提交产生无意义变更。
+* text=auto eol=lf
+*.md text eol=lf diff=markdown
+*.txt text eol=lf
+
+# Images and downloadable assets, if ever referenced by Wiki pages.
+# Wiki 页面可能引用的图片或下载资源按二进制处理。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.svg text eol=lf
+*.ico binary
+*.icns binary
+*.pdf binary
+*.zip binary
+*.7z binary
