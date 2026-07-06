@@ -80,6 +80,15 @@ Saved clips are available from the main sidebar as a dedicated workspace for imp
 
 ClipAnchor 同一时间只允许一个长期运行的实例。再次启动程序时，新的启动请求会被交给已有实例处理，并把已有主窗口恢复到前台，避免两个进程同时监听剪贴板或写入同一个 `data/clipanchor.db`。
 
+
+## 软件更新
+
+ClipAnchor 启动时会在后台静默检查 GitHub Releases。后台检查不会在轻量模式或主界面关闭时打扰用户；如果发现新版本并成功下载，或发现新版本但兼容安装包下载失败，会在用户首次打开主界面时显示统一的更新卡片。
+
+用户点击右下角检查更新按钮后，会立即进入更新状态页。该页面会展示正在检查、正在下载、已准备安装、未发现更新、下载失败或未找到兼容安装包等状态，避免网络较慢时用户误以为按钮没有生效。
+
+更新包选择遵循统一规则：Windows 优先选择 `ClipAnchor_Windows_x64.exe` 这类 EXE 安装包；如果没有 EXE，则选择 MSI，并按系统语言优先匹配 `ClipAnchor_Windows_x64_zh-CN.msi` 或 `ClipAnchor_Windows_x64_en-US.msi`。macOS 选择 DMG；Linux 根据发行版家族选择 DEB 或 RPM。下载好的文件存放在 `data/updates/`，点击立即更新后交给系统安装器打开。
+
 ## 日志管理
 
 ClipAnchor 会把必要运行事件写入 `data/logs/clipanchor.log`，包括启动、自启动、托盘、快捷键、弹窗创建/关闭、历史记录导入导出、清理操作和异常错误。日志不会写入剪贴板正文，只记录内容类型、记录 ID、大小、哈希前缀和操作结果，便于定位问题同时避免泄露复制内容。

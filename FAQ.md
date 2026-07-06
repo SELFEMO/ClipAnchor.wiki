@@ -46,3 +46,15 @@ macOS 和 Linux 使用安装后的 `clipanchor` 可执行文件并传入相同�
 ## 日志会不会越积越多？
 
 不会。ClipAnchor 的当前日志为 `data/logs/clipanchor.log`，当文件达到设定大小后会自动轮转为 `clipanchor-*.log`。归档日志会按保留天数和最大归档数量自动清理。设置 → 日志管理中可以查看日志占用、调整保留天数、打开日志目录、刷新状态或清理日志，归档日志默认保留 7 天。
+
+## 软件如何更新？
+
+ClipAnchor 使用 GitHub Releases 作为统一更新源。启动时会静默检查发布版本并尝试下载适合当前平台的安装包；手动点击检查更新时会立即打开更新状态页，显示检查和下载进度。Windows 会优先使用 EXE，如果只有 MSI，则按系统语言优先选择中文或英文 MSI；macOS 使用 DMG；Linux 使用 DEB 或 RPM。
+
+## 更新包下载到哪里？
+
+下载完成的更新包会保存到软件同级 `data/updates/` 目录。点击立即更新时，ClipAnchor 会打开该安装包并把后续步骤交给系统安装器。
+
+## 为什么显示没有匹配安装包？
+
+这表示 GitHub Release 有新版本，但资产命名或格式无法匹配当前系统。建议发布时使用 `ClipAnchor_Windows_x64.exe`、`ClipAnchor_Windows_x64_zh-CN.msi`、`ClipAnchor_Windows_x64_en-US.msi`、`ClipAnchor_macOS_arm64.dmg`、`ClipAnchor_Linux_x64.deb`、`ClipAnchor_Linux_x64.rpm` 这类命名。
