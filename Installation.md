@@ -6,6 +6,8 @@
 
 开启自启动后，Windows 注册表启动项会附带轻量模式参数。系统登录时 ClipAnchor 只启动托盘图标、剪贴板监听和数据库服务，不弹出主界面。
 
+Windows 端会同时维护注册表 `Run` 启动命令与任务管理器使用的启动批准状态。即使在软件内关闭自启动，启动项仍会保留在“任务管理器 → 启动应用”中并显示为已禁用，用户可继续从系统界面重新启用；程序下次手动启动时会把系统实际状态同步回设置页。
+
 开发环境建议安装：
 
 - Rust stable MSVC 工具链
@@ -30,11 +32,15 @@ ClipAnchor 默认把所有用户数据写到程序同级 `data/`，`--portable` 
 ## 从源码运行
 
 ```bash
+git clone https://github.com/SELFEMO/ClipAnchor.git
+cd ClipAnchor
 npm install --registry=https://registry.npmmirror.com
 npm run desktop:dev
 ```
 
-项目根目录包含 `.cargo/config.toml`，Cargo 默认走 sparse 镜像源，解决 `index.crates.io` 在部分网络下连接超时的问题。
+请在克隆后的 `ClipAnchor` 项目目录内执行命令；如果在上级目录执行，npm 会因为找不到 `package.json` 报错。需要清理旧依赖或构建缓存时请运行 `npm run clean`，不要手动使用平台相关的删除命令。项目根目录包含 `.cargo/config.toml`，Cargo 默认走 sparse 镜像源，解决 `index.crates.io` 在部分网络下连接超时的问题。
+
+开发启动器会先验证本机回环端口是否可以绑定；固定端口被系统保留、占用或拒绝访问时，会自动选取其他可用端口，并用运行时配置覆盖 Tauri 的开发地址。
 
 ## 打包
 
@@ -42,7 +48,14 @@ npm run desktop:dev
 npm run desktop:build
 ```
 
-构建结果通常位于 `src-tauri/target/release/bundle/`。
+Apple Silicon 构建可在 macOS 主机上使用：
+
+```bash
+rustup target add aarch64-apple-darwin
+npm run desktop:build:macos-arm64
+```
+
+构建结果通常位于 `src-tauri/target/release/bundle/`；指定 target 时位于 `src-tauri/target/<target-triple>/release/bundle/`。
 
 ## 单实例运行
 

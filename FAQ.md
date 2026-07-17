@@ -18,7 +18,17 @@
 
 ## 自启动失效怎么办？
 
-如果移动了程序目录，请先关闭自启动再重新开启，让 ClipAnchor 重新写入当前路径对应的注册表、plist 或 desktop entry。自启动项会附带 `--clipanchor-startup`，因此开机后只进入后台轻量模式，不会弹出主界面。
+Windows 端请先在“任务管理器 → 启动应用”中确认 ClipAnchor 的实际状态。软件会同时维护 `Run` 启动命令和任务管理器使用的启动批准状态，设置页开关会同步这两处；如果用户在任务管理器中切换，下一次手动打开 ClipAnchor 时系统状态也会同步回设置页。移动程序目录后再次启动客户端，当前可执行文件路径会被自动修复，同时保留用户在任务管理器中的启用或禁用选择。自启动项附带 `--clipanchor-startup`，因此登录后只进入后台轻量模式，不弹出主界面。
+
+macOS 或 Linux 移动程序目录后，请关闭自启动再重新开启，让 ClipAnchor 重新写入当前路径对应的 plist 或 desktop entry。
+
+## AppData 中为什么会出现很多 `f_*` 文件？
+
+这些文件是 Windows WebView2/Chromium 磁盘缓存的数据块，不是剪贴板历史、数据库分片或异常生成的用户文件。ClipAnchor 现在会在创建任何 WebView 前把 WebView2 用户数据目录指定为软件数据目录下的 `data/webview2/`，因此新缓存不会继续写入 `AppData\Local\com.clipanchor.desktop\EBWebView`。旧目录不会在升级时自动删除，以免正在运行的旧实例或仍需迁移的 WebView 状态被破坏；完全退出所有 ClipAnchor 进程后，可手动删除旧的 `EBWebView` 目录。
+
+## 开发运行为什么提示端口 `EACCES`？
+
+Windows 可能把某些 TCP 端口保留给系统组件，也可能已有程序占用该端口。`npm run desktop:dev` 会先尝试配置端口，失败后自动选择其他可绑定的本机回环端口，并让 Vite 与 Tauri 使用同一地址，不再因为单个固定端口不可用而退出。
 
 ## 文件复制支持为什么不同平台表现不同？
 
