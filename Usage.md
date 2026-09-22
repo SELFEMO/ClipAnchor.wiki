@@ -1,96 +1,129 @@
 # Usage
 
-## 置顶服务
+Operational detail for the four-step loop on [Workflow](Workflow).
 
-启用置顶服务后，ClipAnchor 会监听系统剪贴板。复制文本、图片或文件路径时，会创建一个独立的新弹窗。弹窗默认只有 Pin 按钮，点击后会裂变为 Copy 和 Unpin。
+[流程](Workflow) 的四步之后，这里是具体操作。
 
-弹窗会按默认锚点加 20px 偏移堆叠，避免完全遮挡。已置顶弹窗可自由拖动，不会改变默认弹出位置。
+## English
 
-## 弹窗尺寸与滚动
+### Pin service and cards
 
-弹窗默认尺寸可在设置页调节。无论尺寸如何，弹窗内部都不出现滚动条；长文本会被裁剪并通过提示展示完整含义，避免小弹窗出现廉价的系统原生滚动区域。
+With **Pin Service** on, a new copy creates a new card. Cards stack from the default anchor with a 20px offset so they do not sit on top of each other. An unpinned card shows **Pin** and **Close**. After **Pin**, the card shows **Copy**, **Unpin**, favorite, and, for text, edit. A pinned card can be dragged and resized. That drag does not move the anchor used for the next card. Escape closes an unpinned card only when the card has focus. On a pinned card it asks for confirmation first.
 
-## 历史记录
+Long text in a card is clipped. There is no scrollbar inside the card. Resize the pinned card, or open the record in history, when you need the rest.
 
-启用历史记录服务后，复制内容会写入 `data/clipanchor.db`。剪贴板页支持：
+Auto-destroy delay is a Settings control. Pinning cancels that dismissal for the card you kept.
+
+### History
+
+With **History Service** on, non-sensitive clips go into the local database. The Clipboard page provides:
+
+- All, favorites, text, image, and file views
+- Search
+- Double-click to copy
+- Text editing
+- Single delete and batch delete
+- A check that a file resource still exists before you act on it
+- Pin on each row
+
+Pin-from-history opens an already-pinned card from the stored record. The clipboard is not rewritten, so the monitor does not insert another row.
+
+### Favorites and cleanup
+
+Favorite any record. It stays in normal history and also shows in the favorites view. Two cleanup actions exist:
+
+- Clear non-favorites. Everyday cleanup. Favorites remain.
+- Force clear. Includes favorites, and asks for confirmation first.
+
+Settings can also delete records older than a chosen number of days. That age rule follows the same favorite protection unless you explicitly force a full clear.
+
+### Popup position
+
+On Windows and macOS, Settings → popup position opens an in-window screen map. Drag the stand-in card and confirm. The map keeps the card inside the screen after the current card size is subtracted, so the saved point does not place a real card off-screen. You do not type X/Y. The editor does not create another WebView, go fullscreen, or capture the desktop.
+
+Linux hides this setting. Wayland compositors own top-level placement. Pinned cards stay always-on-top and can still be dragged by hand. See [Platforms](Platforms).
+
+### Shortcuts
+
+Windows and macOS. Linux hides the shortcut settings because portal and desktop behavior is not consistent.
+
+| Default | Action |
+|---|---|
+| `Ctrl+Shift+P` | Toggle pin service |
+| `Ctrl+Shift+H` | Toggle history service |
+| `Ctrl+Shift+X` | Show or hide the main window. In Lite mode this wakes and foregrounds the window |
+| `Ctrl+Shift+L` | Enter Lite mode |
+| `Ctrl+Shift+T` | Toggle dark and light theme |
+| `Ctrl+Shift+S` | Pause or resume clipboard listening |
+
+The shortcut fields warn on duplicates, invalid chords, and likely system conflicts. On macOS, Command+W is built in: it hides the main window and cannot be edited. It does not quit ClipAnchor.
+
+### Lite mode and the tray
+
+Enabling launch at startup writes a login item that passes `--clipanchor-startup`. The next sign-in hides the main window and keeps the tray, monitor, and database. Restore the window by double-clicking the tray icon, choosing **Show ClipAnchor**, or pressing the main-window shortcut on Windows and macOS. Those paths show the window, restore it if minimized, and bring it forward.
+
+### Single instance
+
+A second launch is handed to the process that is already running. The existing window is shown and brought forward. Clipboard monitoring and database writes stay on one process.
+
+## 简体中文
+
+### 置顶服务与卡片
+
+**置顶服务**开启后，一次新的复制生成一张新卡片。卡片从默认锚点以 20px 偏移堆叠，避免完全重叠。未置顶时显示 **Pin** 和 **关闭**。**Pin** 之后显示 **复制**、**取消置顶**、收藏，文本卡片还有编辑。已置顶卡片可以拖动和调节大小。这次拖动不会改变下一张新卡片使用的锚点。未置顶卡片只有在获得焦点后，Esc 才会关闭它。已置顶卡片会先要求确认。
+
+卡片里的长文本会被裁切，卡片内部没有滚动条。需要看完整内容时，把已置顶卡片拉大，或到历史记录里打开。
+
+自动销毁延迟在设置里调整。对你留住的那张卡片，置顶会取消这次自动关闭。
+
+### 历史记录
+
+**历史记录服务**开启后，非敏感内容写入本地数据库。剪贴板页提供：
 
 - 全部、收藏、文本、图片、文件视图
-- 搜索摘要
+- 搜索
 - 双击复制
-- 批量删除
-- 点击前资源有效性检查
+- 编辑文本
+- 单条删除和批量删除
+- 操作前检查文件资源是否还在
+- 每一行上的 Pin
 
-## 收藏夹与清空
+从历史置顶会按已保存的记录打开一张已经置顶的卡片，不改写剪贴板，监听线程也不会再插入一行。
 
-任意历史记录可标记为收藏。收藏项会显示在专属分组中，并在常规删除和默认清空中受到保护。
+### 收藏与清理
 
-清空历史有两种策略：
+任意记录都可以收藏。它仍在普通历史中，也会出现在收藏视图。清理有两种：
 
-- 清空非收藏记录：适合日常整理，收藏项保留。
-- 强制清空全部：包括收藏项，操作前会有明确警告。
+- 清空非收藏。日常整理，收藏保留。
+- 强制清空。包含收藏，执行前会要求确认。
 
-## 从历史记录直接置顶弹窗
+设置里还可以按天数删除更早的记录。按天数清理同样默认保护收藏，除非你明确执行强制清空。
 
-每条历史记录右侧都有 Pin 图标。点击后，ClipAnchor 会直接生成一个已置顶桌面弹窗，等同于“复制并自动 Pin”，但不会重写剪贴板，因此不会触发重复历史记录。
+### 弹窗位置
 
-## 弹窗位置
+Windows 和 macOS 上，设置 → 弹窗位置打开窗口内的屏幕地图。拖动模拟卡片后确认。地图会扣掉当前卡片尺寸，保存的位置不会把真实卡片推出屏幕。不需要手填 X/Y。这个编辑器不会新建 WebView、不会全屏、也不会截取桌面。
 
-进入设置页，在“弹窗位置”的屏幕地图中拖动模拟弹窗到目标位置后确认即可。地图边界会扣除当前弹窗尺寸，因此保存的位置不会让真实弹窗溢出屏幕。这个交互不需要手动输入 X/Y 坐标。
+Linux 隐藏这项设置。Wayland 合成器负责顶层窗口位置。已置顶卡片仍然置顶，也可以手动拖动。见 [平台](Platforms)。
 
-## 快捷键
+### 快捷键
 
-默认快捷键：
+仅 Windows 与 macOS。Linux 隐藏快捷键设置，因为门户和桌面行为无法保证一致。
 
-- `Ctrl+Shift+P`：启动或关闭置顶服务
-- `Ctrl+Shift+H`：启动或关闭历史记录服务
-- `Ctrl+Shift+X`：显示或隐藏主界面；当 ClipAnchor 处于开机后台轻量模式时，该快捷键会直接唤醒并置前主窗口
-- `Ctrl+Shift+L`：立即进入轻量模式（英文界面中称为 Lite mode，避免与浅色 Light theme 混淆）
-- `Ctrl+Shift+T`：在深色和浅色主题之间切换
+| 默认 | 作用 |
+|---|---|
+| `Ctrl+Shift+P` | 开关置顶服务 |
+| `Ctrl+Shift+H` | 开关历史记录服务 |
+| `Ctrl+Shift+X` | 显示或隐藏主窗口。轻量模式下会唤醒并置前 |
+| `Ctrl+Shift+L` | 进入轻量模式 |
+| `Ctrl+Shift+T` | 在深色和浅色主题之间切换 |
+| `Ctrl+Shift+S` | 暂停或恢复剪贴板监听 |
 
-快捷键输入框会检测重复组合并高亮提示。
+快捷键输入会提示重复、无效组合，以及可能已被系统占用的组合。macOS 上 Command+W 是内置行为：隐藏主窗口，不能修改，也不会退出 ClipAnchor。
 
-## 隐私模式
+### 轻量模式与托盘
 
-隐私模式会临时暂停监听剪贴板，适合复制密码、验证码或临时敏感内容时使用。
+开启开机启动后，登录项会带上 `--clipanchor-startup`。下次登录隐藏主窗口，保留托盘、监听和数据库。双击托盘图标、选择**显示 ClipAnchor**，或在 Windows 与 macOS 上按主窗口快捷键，都会先显示窗口、还原最小化，再调到前台。
 
+### 单实例
 
-## Popup Position Editor
-
-Use Settings → Popup position to open an in-window locator. Drag the simulated popup and save. This avoids a separate transparent system overlay, so the editor remains responsive on Windows.
-
-
-## 弹窗位置调整安全说明
-
-弹窗位置调整使用设置页内的轻量屏幕地图，不再新建 WebView、不再全屏、不再截取桌面。这样定位功能不会抢占系统焦点，也不会因为 WebView2 白屏而阻塞整个软件。
-
-
-## Saved clips / 收藏内容
-
-Saved clips are available from the main sidebar as a dedicated workspace for important records. Text items keep the same edit, copy, delete protection, and pin-as-popup actions as regular clipboard records.
-
-收藏内容在左侧栏中作为独立工作区展示，用于集中管理重要记录。文本内容依旧支持编辑、复制、删除保护和一键生成置顶弹窗。
-
-## 开机后台轻量模式
-
-在设置中开启自启动后，ClipAnchor 写入的系统启动项会携带 `--clipanchor-startup` 参数。下次登录系统时，主窗口保持隐藏，只显示系统托盘图标，并继续运行剪贴板监听和历史记录服务。
-
-需要恢复完整界面时，可以双击托盘图标、右键托盘选择“显示 ClipAnchor”，或按 `Ctrl+Shift+X`。这些入口共享同一个窗口激活逻辑，会先显示窗口、还原最小化状态，再在 Windows 上调用原生前台激活。
-
-## 单实例唤醒
-
-ClipAnchor 同一时间只允许一个长期运行的实例。再次启动程序时，新的启动请求会被交给已有实例处理，并把已有主窗口恢复到前台，避免两个进程同时监听剪贴板或写入同一个 `data/clipanchor.db`。
-
-
-## 软件更新
-
-ClipAnchor 启动时会在后台静默检查 GitHub Releases。后台检查不会在轻量模式或主界面关闭时打扰用户；如果发现新版本并成功下载，或发现新版本但兼容安装包下载失败，会在用户首次打开主界面时显示统一的更新卡片。
-
-用户点击右下角检查更新按钮后，会立即进入更新状态页。该页面会展示正在检查、正在下载、已准备安装、未发现更新、下载失败或未找到兼容安装包等状态，避免网络较慢时用户误以为按钮没有生效。
-
-更新包选择遵循统一规则：Windows 优先选择 `ClipAnchor_Windows_x64.exe` 这类 EXE 安装包；如果没有 EXE，则选择 MSI，并按系统语言优先匹配 `ClipAnchor_Windows_x64_zh-CN.msi` 或 `ClipAnchor_Windows_x64_en-US.msi`。macOS 选择 DMG；Linux 根据发行版家族选择 DEB 或 RPM。下载好的文件存放在 `data/updates/`，点击立即更新后交给系统安装器打开。
-
-## 日志管理
-
-ClipAnchor 会把必要运行事件写入 `data/logs/clipanchor.log`，包括启动、自启动、托盘、快捷键、弹窗创建/关闭、历史记录导入导出、清理操作和异常错误。日志不会写入剪贴板正文，只记录内容类型、记录 ID、大小、哈希前缀和操作结果，便于定位问题同时避免泄露复制内容。
-
-日志文件会自动轮转并清理旧归档。进入设置 → 日志管理，可以查看日志占用、调整归档日志保留天数、打开日志目录、刷新日志状态或清理全部日志。归档日志默认保留 7 天。
+第二次启动会交给已经在运行的进程。已有窗口被显示并置前。剪贴板监听和数据库写入始终只有一份。

@@ -1,70 +1,175 @@
 # FAQ
 
-## 数据存在哪里？
+Short answers. Longer explanations live on the linked pages.
 
-所有运行数据都存放在软件同级 `data/` 目录，包括 `clipanchor.db`、设置、缩略图资源、导出文件和日志。
+短答案。更完整的说明在链接页面里。
 
-## 为什么普通清空不会删除收藏记录？
+## English
 
-收藏记录通常代表长期保留内容，因此 ClipAnchor 默认保护它们。需要删除时，请先取消收藏，或在设置中选择强制清空全部。
+### Where is my data stored?
 
-## 历史记录 Pin 会不会又写入一条历史？
+Not always beside the executable.
 
-不会。历史记录 Pin 会从数据库读取内容并直接生成已置顶弹窗，不重写剪贴板，因此不会被监听线程当成新的复制事件。
+- Windows: `data\` next to the program.
+- macOS: `~/Library/Application Support/ClipAnchor`.
+- Linux: beside the program when that folder is writable; otherwise `~/.local/share/ClipAnchor/data` or `$XDG_DATA_HOME/ClipAnchor/data`. Homebrew sets `CLIPANCHOR_DATA_DIR`.
 
-## 为什么弹窗没有滚动条？
+Details, including what each subdirectory holds, are on [Data](Data).
 
-弹窗是高频、短停留的桌面卡片。为了保持紧凑和高级观感，ClipAnchor 对超长内容进行裁剪和提示，不在小弹窗内放置滚动区域。
+### What happens at startup if autostart is on?
 
-## 自启动失效怎么办？
+Lite mode. The main window stays hidden. The tray, clipboard monitor, and database keep running. Double-click the tray icon or choose **Show ClipAnchor**. Windows and macOS can also use `Ctrl+Shift+X`.
 
-Windows 端请先在“任务管理器 → 启动应用”中确认 ClipAnchor 的实际状态。软件会同时维护 `Run` 启动命令和任务管理器使用的启动批准状态，设置页开关会同步这两处；如果用户在任务管理器中切换，下一次手动打开 ClipAnchor 时系统状态也会同步回设置页。移动程序目录后再次启动客户端，当前可执行文件路径会被自动修复，同时保留用户在任务管理器中的启用或禁用选择。自启动项附带 `--clipanchor-startup`，因此登录后只进入后台轻量模式，不弹出主界面。
+### Can I export history?
 
-macOS 或 Linux 移动程序目录后，请关闭自启动再重新开启，让 ClipAnchor 重新写入当前路径对应的 plist 或 desktop entry。
+Yes. JSON keeps the full records. CSV includes metadata: type, paths, timestamps, size, hash, and favorite state. Files go to the `exports/` directory inside the data folder.
 
-## AppData 中为什么会出现很多 `f_*` 文件？
+### Why does a normal clear leave favorites?
 
-这些文件是 Windows WebView2/Chromium 磁盘缓存的数据块，不是剪贴板历史、数据库分片或异常生成的用户文件。ClipAnchor 现在会在创建任何 WebView 前把 WebView2 用户数据目录指定为软件数据目录下的 `data/webview2/`，因此新缓存不会继续写入 `AppData\Local\com.clipanchor.desktop\EBWebView`。旧目录不会在升级时自动删除，以免正在运行的旧实例或仍需迁移的 WebView 状态被破坏；完全退出所有 ClipAnchor 进程后，可手动删除旧的 `EBWebView` 目录。
+Favorites are the records you asked to keep. Normal clear and the default age cleanup skip them. Unfavorite a row, or use force clear, which warns first. See [Usage](Usage).
 
-## 开发运行为什么提示端口 `EACCES`？
+### Does pinning from history create another history row?
 
-Windows 可能把某些 TCP 端口保留给系统组件，也可能已有程序占用该端口。`npm run desktop:dev` 会先尝试配置端口，失败后自动选择其他可绑定的本机回环端口，并让 Vite 与 Tauri 使用同一地址，不再因为单个固定端口不可用而退出。
+No. The card is built from the stored record. The clipboard is not rewritten, so the monitor does not treat it as a new copy.
 
-## 文件复制支持为什么不同平台表现不同？
+### Why is there no scrollbar on a popup?
 
-不同系统暴露文件剪贴板格式的方式不同。ClipAnchor 默认支持路径列表和 `file://` 文本形式，并保留了后端结构以扩展平台专用格式。
+The card is a short-lived desktop surface. Long text is clipped. Pin the card and resize it, or open the record in history. The main window uses thin scrollbars that appear when you hover a scroll area.
 
-## 开机后为什么没有显示主窗口？
+### The main window did not appear after login. Is that a failure?
 
-这是预期行为。开启自启动后，ClipAnchor 默认静默进入后台轻量模式，只保留托盘和后台服务。双击托盘图标、右键选择“显示 ClipAnchor”，或按 `Ctrl+Shift+X` 即可打开主界面。
+No, when launch at startup is enabled. That path is Lite mode. Use the tray, or the main-window shortcut on Windows and macOS.
 
-## 重复启动会怎样？
+### What if I start ClipAnchor twice?
 
-ClipAnchor 会保持单实例运行。再次启动时不会留下第二个长期进程，而是通知已有实例显示并置前主窗口，避免重复监听剪贴板和并发写入数据库。
+The second launch wakes the instance that is already running and brings its window forward. Monitoring and database writes stay on one process.
 
-## 如何在命令行查看版本？
+### Autostart stopped working after I moved the app.
 
-在安装目录或已加入 PATH 的环境中执行：
+On Windows, the next manual launch repairs the executable path and keeps the enabled or disabled state from Task Manager. On macOS or Linux, turn launch at startup off and on again so the login item points at the new path. Linux details are on [Platforms](Platforms).
+
+### Why are there many `f_*` files under AppData?
+
+Those are WebView2 or Chromium cache blocks, not clipboard history. Current builds store the WebView2 profile in `data\webview2\`. An older `AppData\Local\com.clipanchor.desktop\EBWebView` folder is left in place during upgrade. Quit every ClipAnchor process, then delete that old folder yourself if you want the space back.
+
+### How do I see the version from a terminal?
 
 ```powershell
 clipanchor.exe --version
 clipanchor.exe -V
 ```
 
-macOS 和 Linux 使用安装后的 `clipanchor` 可执行文件并传入相同参数。该命令只输出软件版本并退出，不会打开主窗口，也不会启动剪贴板监听服务。
+macOS and Linux pass the same flags to `clipanchor`. The process prints the version and exits. It does not open the window.
 
-## 日志会不会越积越多？
+### Do logs grow without a limit?
 
-不会。ClipAnchor 的当前日志为 `data/logs/clipanchor.log`，当文件达到设定大小后会自动轮转为 `clipanchor-*.log`。归档日志会按保留天数和最大归档数量自动清理。设置 → 日志管理中可以查看日志占用、调整保留天数、打开日志目录、刷新状态或清理日志，归档日志默认保留 7 天。
+The active log rotates, and archives are deleted by age and by count. The default retention is 7 days. Settings → Log management can change retention, open the folder, or clear logs. Clipboard body text is not written to the log. See [Privacy](Privacy).
 
-## 软件如何更新？
+### How do updates choose a package?
 
-ClipAnchor 使用 GitHub Releases 作为统一更新源。启动时会静默检查发布版本并尝试下载适合当前平台的安装包；手动点击检查更新时会立即打开更新状态页，显示检查和下载进度。Windows 会优先使用 EXE，如果只有 MSI，则按系统语言优先选择中文或英文 MSI；macOS 使用 DMG；Linux 使用 DEB 或 RPM。
+Windows in-app update uses `ClipAnchor_Windows_x64.exe`, not a silent MSI. macOS uses an architecture-matched DMG. Linux uses DEB or RPM. A prompt at startup appears when a compatible package is already downloaded. See [Updates](Updates).
 
-## 更新包下载到哪里？
+### The updater says there is no matching package.
 
-下载完成的更新包会保存到软件同级 `data/updates/` 目录。点击立即更新时，ClipAnchor 会打开该安装包并把后续步骤交给系统安装器。
+The release exists, but no asset name fits this OS and CPU. Publish names such as `ClipAnchor_Windows_x64.exe`, `ClipAnchor_macOS_arm64.dmg`, `ClipAnchor_Linux_x64.deb`, and `ClipAnchor_Linux_x64.rpm`. Windows ARM64, Intel Mac, and Linux ARM64 packages are not in the verified set.
 
-## 为什么显示没有匹配安装包？
+### `desktop:dev` says the port is unavailable.
 
-这表示 GitHub Release 有新版本，但资产命名或格式无法匹配当前系统。建议发布时使用 `ClipAnchor_Windows_x64.exe`、`ClipAnchor_Windows_x64_zh-CN.msi`、`ClipAnchor_Windows_x64_en-US.msi`、`ClipAnchor_macOS_arm64.dmg`、`ClipAnchor_Linux_x64.deb`、`ClipAnchor_Linux_x64.rpm` 这类命名。
+Windows may reserve a TCP port, or another program may hold it. The dev launcher selects another loopback port and points Vite and Tauri at that address. See [Development](Development).
+
+### Why are shortcuts or popup position missing?
+
+You are on Linux. Those controls are hidden because Wayland and desktop portals cannot guarantee them. Use the tray, the main window, and drag a pinned card. See [Platforms](Platforms).
+
+### A copied file became plain text.
+
+File clipboard formats differ by operating system. ClipAnchor reads path lists and `file://` text. Some platform-specific formats are not available everywhere.
+
+### How do I add another language?
+
+Put a BCP 47 JSON pack in the active `locales/` directory and click **Reload language packs**. See [Language packs](Language-packs).
+
+## 简体中文
+
+### 数据存在哪里？
+
+并不总是在程序旁边。
+
+- Windows：程序旁边的 `data\`。
+- macOS：`~/Library/Application Support/ClipAnchor`。
+- Linux：安装目录可写时在程序旁边；否则是 `~/.local/share/ClipAnchor/data` 或 `$XDG_DATA_HOME/ClipAnchor/data`。Homebrew 会设置 `CLIPANCHOR_DATA_DIR`。
+
+每个子目录里有什么，见 [数据](Data)。
+
+### 开启自启动后，开机时会发生什么？
+
+进入轻量模式。主窗口保持隐藏。托盘、剪贴板监听和数据库继续运行。双击托盘图标或选择**显示 ClipAnchor**。Windows 和 macOS 也可以按 `Ctrl+Shift+X`。
+
+### 可以导出历史记录吗？
+
+可以。JSON 保留完整记录。CSV 包含类型、路径、时间、大小、哈希和收藏状态。文件写到数据目录里的 `exports/`。
+
+### 为什么普通清空不会删除收藏？
+
+收藏是你明确要求留下的记录。普通清空和默认的按天数清理都会跳过它们。先取消收藏，或使用会事先警告的强制清空。见 [使用](Usage)。
+
+### 从历史置顶会不会再写一条历史？
+
+不会。卡片来自已保存的记录，剪贴板不会被改写，监听也不会把它当成一次新的复制。
+
+### 为什么弹窗没有滚动条？
+
+卡片是短停留的桌面表面。长文本会被裁切。把卡片置顶后拉大，或在历史里打开这条记录。主窗口的滚动条很细，悬停在可滚动区域上才会出现。
+
+### 登录后没有主窗口，是不是坏了？
+
+开启了开机启动时，这是预期行为，也就是轻量模式。用托盘打开；Windows 和 macOS 也可以用主窗口快捷键。
+
+### 重复启动会怎样？
+
+第二次启动会唤醒已经在运行的实例，并把窗口调到前台。监听和数据库写入仍然只有一个进程。
+
+### 移动程序之后自启动失效了。
+
+Windows 上，下次手动打开会修好可执行文件路径，并保留你在任务管理器里选的启用或禁用。macOS 或 Linux 上，把开机启动关掉再打开，登录项才会指向新路径。Linux 细节见 [平台](Platforms)。
+
+### AppData 里为什么有很多 `f_*` 文件？
+
+那是 WebView2 或 Chromium 的缓存块，不是剪贴板历史。当前版本把 WebView2 配置放在 `data\webview2\`。升级不会自动删除旧的 `AppData\Local\com.clipanchor.desktop\EBWebView`。完全退出所有 ClipAnchor 进程后，可以自己删掉那个旧目录。
+
+### 怎样在终端里看版本？
+
+```powershell
+clipanchor.exe --version
+clipanchor.exe -V
+```
+
+macOS 和 Linux 把同样的参数传给 `clipanchor`。进程打印版本后退出，不打开窗口。
+
+### 日志会不会一直变大？
+
+当前日志会轮转，归档按天数和数量删除。默认保留 7 天。设置 → 日志管理可以改保留天数、打开目录或清空日志。日志不写剪贴板正文。见 [隐私](Privacy)。
+
+### 更新怎样选择安装包？
+
+Windows 应用内更新使用 `ClipAnchor_Windows_x64.exe`，不用静默 MSI。macOS 使用架构匹配的 DMG。Linux 使用 DEB 或 RPM。启动时只有兼容安装包已经下载好，才会主动提示。见 [更新](Updates)。
+
+### 更新提示没有匹配的安装包。
+
+发布存在，但没有适合当前系统和 CPU 的文件名。发布时使用 `ClipAnchor_Windows_x64.exe`、`ClipAnchor_macOS_arm64.dmg`、`ClipAnchor_Linux_x64.deb`、`ClipAnchor_Linux_x64.rpm` 这类名字。Windows ARM64、Intel Mac 和 Linux ARM64 不在已验证的发布集合里。
+
+### `desktop:dev` 提示端口不可用。
+
+Windows 可能把某个 TCP 端口留给系统，或其他程序占用了它。开发启动器会改选另一个回环端口，并让 Vite 和 Tauri 使用这个地址。见 [开发](Development)。
+
+### 为什么没有快捷键或弹窗位置？
+
+你在 Linux 上。这两项被隐藏，是因为 Wayland 和桌面门户无法保证它们生效。请用托盘、主窗口，以及拖动已置顶卡片。见 [平台](Platforms)。
+
+### 复制的文件变成了纯文本。
+
+各系统的文件剪贴板格式不一样。ClipAnchor 读取路径列表和 `file://` 文本。有些平台专用格式并不是到处都有。
+
+### 怎样增加一种语言？
+
+把 BCP 47 风格的 JSON 语言包放到当前的 `locales/`，然后点击**刷新语言包**。见 [语言包](Language-packs)。
