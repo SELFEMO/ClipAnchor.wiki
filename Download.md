@@ -1,14 +1,10 @@
-# Download
+# Download · 下载与安装
 
-Published installers and portable archives are on [Releases](https://github.com/SELFEMO/ClipAnchor/releases). The website at [selfemo.github.io/ClipAnchor](https://selfemo.github.io/ClipAnchor/) detects the desktop platform and points at a matching asset. You can still pick another file from the release list.
-
-已发布的安装包和便携包在 [Releases](https://github.com/SELFEMO/ClipAnchor/releases)。[官网](https://selfemo.github.io/ClipAnchor/) 会识别桌面平台并指向匹配的文件。你仍可以在发布列表里另选。
-
-Back up `data` before you upgrade or replace a portable install. See [Data](Data) for the real directory on each system.
-
-升级或替换便携版之前先备份数据目录。各系统的实际路径见 [数据](Data)。
+[English](#english) | [简体中文](#简体中文)
 
 ## English
+
+Choose an asset from [GitHub Releases](https://github.com/SELFEMO/ClipAnchor/releases) or use the [website](https://selfemo.github.io/ClipAnchor/) to identify your platform. Check the release notes and [back up your active data folder](Data#english) before replacing a copy. See [Homebrew](#homebrew) if you already use a tap.
 
 ### Choose a package
 
@@ -18,68 +14,70 @@ Back up `data` before you upgrade or replace a portable install. See [Data](Data
 | macOS Apple Silicon | `ClipAnchor_macOS_arm64.dmg` | Not notarized. Intel Mac packages are not published. |
 | Linux x64 | `ClipAnchor_Linux_x64.deb` or `.rpm` | Needs WebKitGTK, GTK 3, and Ayatana AppIndicator, or equivalents. ARM64 packages are not published. |
 
-Release tags should look like `pre-release-v...` or `release-v...`.
+### macOS drag and drop
+
+1. Open the DMG. The standalone `ClipAnchor_macOS_arm64.app` is a separate local build output. You only need the DMG for these steps.
+2. Drag **ClipAnchor.app** on the left to **Applications** on the right. Wait for the copy to finish.
+3. Eject the volume. Start ClipAnchor from Applications. This build lacks Developer ID signing and notarization. If Gatekeeper intervenes, verify the source and follow [Apple’s instructions](https://support.apple.com/en-us/102445).
+
+![The local 1.0.1 Finder window. Drag the pinned-note icon to Applications.](assets/macos-dmg-install.png)
 
 ### Windows one-command install
 
-The script picks the highest `pre-release-v` or `release-v` tag and silently installs `ClipAnchor_Windows_x64.exe` into the directory you choose. If the tag lookup fails, it downloads that same file name from the latest release. This works after `scripts/install-windows.ps1` is on the `main` branch.
-
-PowerShell:
-
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SELFEMO/ClipAnchor/main/scripts/install-windows.ps1))) -Destination 'D:\ClipAnchor' -Package 'ClipAnchor_Windows_x64.exe'
-```
-
-Command Prompt:
+For a manual install, open the NSIS EXE or an available MSI and follow the prompts. For a silent install, review the [installer script](https://github.com/SELFEMO/ClipAnchor/blob/main/scripts/install-windows.ps1) and run the following from the repository root in Command Prompt. Change the destination as required.
 
 ```cmd
-powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SELFEMO/ClipAnchor/main/scripts/install-windows.ps1))) -Destination 'D:\ClipAnchor' -Package 'ClipAnchor_Windows_x64.exe'"
+powershell.exe -NoProfile -File scripts\install-windows.ps1 -Destination "D:\ClipAnchor" -Package "ClipAnchor_Windows_x64.exe"
 ```
 
-`-Package` defaults to `ClipAnchor_Windows_x64.exe`. Another published file name is looked up in that same release.
+The script accepts an EXE only. The default filename is `ClipAnchor_Windows_x64.exe`. It compares numeric versions across both `release-v` and `pre-release-v` tags. Failed lookups, a missing installer or manifest, or an ambiguous or mismatched SHA-256 entry stop installation. For a particular stable release, choose that asset manually.
 
-Launch at startup on Windows keeps both the `Run` command and the Task Manager startup-approved state. Turning autostart off inside ClipAnchor leaves the Task Manager entry present and disabled, so you can enable it again from Windows. The next manual launch syncs that system state back into Settings. The startup command includes `--clipanchor-startup`, which is Lite mode: tray and services only, no main window.
+### Linux system packages
+
+Open the DEB on a Debian-family system or the RPM on an RPM-based system with the distribution’s package installer. Resolve the [runtime dependencies](Platforms#linux) before launching. Use a single installation channel to avoid opening an older copy.
 
 ### Homebrew
 
-Apple Silicon:
+Once the [shared tap](https://github.com/SELFEMO/homebrew-tap) publishes its first ClipAnchor release, use the command for your platform and task. The tap tracks stable releases only.
 
-```bash
-brew tap SELFEMO/clipanchor https://github.com/SELFEMO/ClipAnchor.git
-brew trust selfemo/clipanchor
-brew install --cask clipanchor
-```
+| Task | macOS · Apple Silicon | Linux · x86_64 |
+|---|---|---|
+| Install | `brew install --cask selfemo/tap/clipanchor` | `brew install selfemo/tap/clipanchor` |
+| Upgrade | `brew upgrade --cask selfemo/tap/clipanchor` | `brew upgrade --formula selfemo/tap/clipanchor` |
+| Uninstall | `brew uninstall --cask selfemo/tap/clipanchor` | `brew uninstall --formula selfemo/tap/clipanchor` |
 
-Linux x86_64:
+You can register the tap first with `brew tap selfemo/tap`. Installing by full name trusts just that item. To grant [explicit trust](https://docs.brew.sh/Tap-Trust), use `brew trust --cask selfemo/tap/clipanchor` on macOS or `brew trust --formula selfemo/tap/clipanchor` on Linux.
 
-```bash
-brew tap SELFEMO/clipanchor https://github.com/SELFEMO/ClipAnchor.git
-brew trust selfemo/clipanchor
-brew install clipanchor
-```
+- **macOS** — The app lacks Developer ID signing and notarization. The new cask preserves quarantine, so Gatekeeper may block the first launch. Verify the source and follow [Apple’s guidance](https://support.apple.com/en-us/102445).
+- **Linux** — Install `libwebkit2gtk-4.1-0`, `libgtk-3-0` and `libayatana-appindicator3-1` or their distribution equivalents before launching.
 
-The macOS cask clears the quarantine attribute after install. If macOS still says ClipAnchor.app is damaged:
+#### Moving from selfemo/clipanchor
 
-```bash
-xattr -dr com.apple.quarantine /Applications/ClipAnchor.app
-```
+Wait until the new tap’s first ClipAnchor release has been verified. Quit ClipAnchor completely and back up the active data folder. On macOS this is `~/Library/Application Support/ClipAnchor`. On Linux keep the same `CLIPANCHOR_DATA_DIR` or its default `${XDG_DATA_HOME:-$HOME/.local/share}/ClipAnchor/data`.
 
-Linux packages need `libwebkit2gtk-4.1-0`, `libgtk-3-0`, and `libayatana-appindicator3-1`, or the names your distribution uses.
+1. Run `brew uninstall --cask selfemo/clipanchor/clipanchor` on macOS or `brew uninstall --formula selfemo/clipanchor/clipanchor` on Linux. **Do not use `--zap`**. It removes macOS data and login helper files.
+2. Run `brew untap selfemo/clipanchor`, then use the install command above.
+3. Open ClipAnchor and check history, settings, language packs, resources and launch at login.
 
 ### Check the installed version
 
-```powershell
-clipanchor.exe --version
-clipanchor.exe -V
-```
+Open **Settings → Version and updates**, or use the command for your installed location. Both `--version` and `-V` print the version and exit without starting the monitor.
 
-On macOS and Linux, pass the same flags to the installed `clipanchor` binary. The process prints the version and exits. It does not open the window or start clipboard monitoring.
+| Platform | Command |
+|---|---|
+| Windows, in the app directory | `clipanchor.exe --version` |
+| macOS, default Applications folder | `/Applications/ClipAnchor.app/Contents/MacOS/clipanchor --version` |
+| Linux, on PATH | `clipanchor --version` |
 
 ### Build from source
 
-Use this when no compatible package exists. Tooling and scripts are on [Development](Development).
+If a package is unavailable, see [Development](Development#english) for prerequisites and [Publishing](Publishing#english) for build targets.
+
+[Workflow](Workflow#english) · [Platforms](Platforms#english) · [Updates](Updates#english) · [Home](Home#english)
 
 ## 简体中文
+
+请到 [GitHub Releases](https://github.com/SELFEMO/ClipAnchor/releases) 选择文件，也可通过[官网](https://selfemo.github.io/ClipAnchor/)识别平台。替换旧版前先看发行说明并[备份实际数据目录](Data#简体中文)。已经使用 Tap 的用户请先看 [Homebrew](#homebrew-1)。
 
 ### 选择安装包
 
@@ -89,63 +87,63 @@ Use this when no compatible package exists. Tooling and scripts are on [Developm
 | macOS Apple Silicon | `ClipAnchor_macOS_arm64.dmg` | 尚未公证。没有发布 Intel Mac 安装包。 |
 | Linux x64 | `ClipAnchor_Linux_x64.deb` 或 `.rpm` | 需要 WebKitGTK、GTK 3 和 Ayatana AppIndicator，或发行版里的等价库。没有发布 ARM64 包。 |
 
-发布标签应类似 `pre-release-v...` 或 `release-v...`。
+### macOS 拖放安装
+
+1. 打开 DMG。本地构建还会生成独立的 `ClipAnchor_macOS_arm64.app`。按以下步骤安装只需 DMG。
+2. 将左侧的 **ClipAnchor.app** 拖到右侧的 **Applications（应用程序）**，等待复制完成。
+3. 推出磁盘映像，从“应用程序”启动 ClipAnchor。当前构建未使用 Developer ID 签名，也未公证。如 Gatekeeper 拦截，请核实来源并查看 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。
+
+![1.0.1 本地构建的 Finder 实际窗口。将左侧便签图标拖到右侧应用程序。](assets/macos-dmg-install.png)
 
 ### Windows 一条命令安装
 
-脚本在 `pre-release-v` 和 `release-v` 里选择版本号最高的发布，把 `ClipAnchor_Windows_x64.exe` 静默装到你指定的目录。标签查询失败时，用同一个文件名从最新发布下载。`scripts/install-windows.ps1` 进入 `main` 分支后，下面的地址才能用。
-
-PowerShell：
-
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SELFEMO/ClipAnchor/main/scripts/install-windows.ps1))) -Destination 'D:\ClipAnchor' -Package 'ClipAnchor_Windows_x64.exe'
-```
-
-命令提示符：
+手动安装可打开 NSIS EXE 或已有的 MSI，按提示操作。静默安装前请查看[安装脚本](https://github.com/SELFEMO/ClipAnchor/blob/main/scripts/install-windows.ps1)，在命令提示符中从仓库根目录执行下列命令，按需更换目标路径。
 
 ```cmd
-powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SELFEMO/ClipAnchor/main/scripts/install-windows.ps1))) -Destination 'D:\ClipAnchor' -Package 'ClipAnchor_Windows_x64.exe'"
+powershell.exe -NoProfile -File scripts\install-windows.ps1 -Destination "D:\ClipAnchor" -Package "ClipAnchor_Windows_x64.exe"
 ```
 
-省略 `-Package` 时默认就是 `ClipAnchor_Windows_x64.exe`。换成其他已发布文件名时，仍在同一次发布里查找。
+脚本仅接受 EXE，默认文件名为 `ClipAnchor_Windows_x64.exe`。它在 `release-v` 和 `pre-release-v` 两类标签中比较数字版本。查询失败、缺少安装包或清单、SHA-256 条目不唯一或校验不符时都会停止安装。如需指定正式版，请在发布页手动选择对应资产。
 
-Windows 开机启动会同时维护注册表 `Run` 命令和任务管理器的启动批准状态。在软件里关闭自启动后，任务管理器里的启动项仍在，只是显示为已禁用，你可以从系统界面再打开。下次手动启动时，设置页会同步系统里的实际状态。启动命令带 `--clipanchor-startup`，也就是轻量模式：只有托盘和服务，不弹出主窗口。
+### Linux 系统包
+
+Debian 系发行版使用 DEB，采用 RPM 的发行版使用 RPM。用系统软件包安装器打开文件，启动前补齐[运行依赖](Platforms#linux-1)。请保持单一安装渠道，避免误开旧副本。
 
 ### Homebrew
 
-Apple Silicon：
+[统一 Tap](https://github.com/SELFEMO/homebrew-tap) 首次发布 ClipAnchor 后，按平台和操作选择下表中的命令。该 Tap 仅跟踪正式版。
 
-```bash
-brew tap SELFEMO/clipanchor https://github.com/SELFEMO/ClipAnchor.git
-brew trust selfemo/clipanchor
-brew install --cask clipanchor
-```
+| 操作 | macOS · Apple Silicon | Linux · x86_64 |
+|---|---|---|
+| 安装 | `brew install --cask selfemo/tap/clipanchor` | `brew install selfemo/tap/clipanchor` |
+| 升级 | `brew upgrade --cask selfemo/tap/clipanchor` | `brew upgrade --formula selfemo/tap/clipanchor` |
+| 卸载 | `brew uninstall --cask selfemo/tap/clipanchor` | `brew uninstall --formula selfemo/tap/clipanchor` |
 
-Linux x86_64：
+也可先执行 `brew tap selfemo/tap` 注册仓库。使用完整名称安装时，Homebrew 只信任该安装项。如需[显式授予信任](https://docs.brew.sh/Tap-Trust)，macOS 使用 `brew trust --cask selfemo/tap/clipanchor`，Linux 使用 `brew trust --formula selfemo/tap/clipanchor`。
 
-```bash
-brew tap SELFEMO/clipanchor https://github.com/SELFEMO/ClipAnchor.git
-brew trust selfemo/clipanchor
-brew install clipanchor
-```
+- **macOS** — 应用尚未使用 Developer ID 签名，也未公证。新 Cask 保留隔离属性，Gatekeeper 可能阻止首次打开。请核实来源并参阅 [Apple 官方指引](https://support.apple.com/zh-cn/102445)。
+- **Linux** — 启动前请安装 `libwebkit2gtk-4.1-0`、`libgtk-3-0` 和 `libayatana-appindicator3-1` 或发行版对应的等价库。
 
-macOS cask 会在安装后去掉隔离标记。如果系统仍提示 ClipAnchor.app 已损坏：
+#### 从 selfemo/clipanchor 切换
 
-```bash
-xattr -dr com.apple.quarantine /Applications/ClipAnchor.app
-```
+请等统一 Tap 的 ClipAnchor 首次发布通过验收后再切换。完全退出 ClipAnchor，备份实际使用的数据目录。macOS 目录为 `~/Library/Application Support/ClipAnchor`。Linux 请保持原有 `CLIPANCHOR_DATA_DIR` 或其默认路径 `${XDG_DATA_HOME:-$HOME/.local/share}/ClipAnchor/data`。
 
-Linux 安装包需要 `libwebkit2gtk-4.1-0`、`libgtk-3-0` 和 `libayatana-appindicator3-1`，或该发行版使用的对应包名。
+1. macOS 执行 `brew uninstall --cask selfemo/clipanchor/clipanchor`，Linux 执行 `brew uninstall --formula selfemo/clipanchor/clipanchor`。**不要使用 `--zap`**，它会移除 macOS 用户数据和登录辅助程序文件。
+2. 执行 `brew untap selfemo/clipanchor`，再使用上表中的安装命令。
+3. 启动 ClipAnchor，检查历史记录、设置、语言包、资源和开机自启动。
 
 ### 查看已安装版本
 
-```powershell
-clipanchor.exe --version
-clipanchor.exe -V
-```
+可在**设置 → 版本与更新**查看，也可按实际安装位置使用下列命令。`--version` 与 `-V` 都会输出版本后立即退出，不启动监听。
 
-macOS 和 Linux 把同样的参数传给已安装的 `clipanchor`。进程打印版本后退出，不打开窗口，也不启动剪贴板监听。
+| 平台 | 命令 |
+|---|---|
+| Windows，在程序目录中 | `clipanchor.exe --version` |
+| macOS，默认应用程序目录 | `/Applications/ClipAnchor.app/Contents/MacOS/clipanchor --version` |
+| Linux，已加入 PATH | `clipanchor --version` |
 
 ### 从源码构建
 
-当前平台没有合适安装包时再走这条路。工具链和脚本见 [开发](Development)。
+缺少适用安装包时，请先查看[开发环境](Development#简体中文)和[构建目标](Publishing#简体中文)。
+
+[首次使用](Workflow#简体中文) · [平台差异](Platforms#简体中文) · [软件更新](Updates#简体中文) · [首页](Home#简体中文)

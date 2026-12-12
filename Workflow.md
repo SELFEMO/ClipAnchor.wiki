@@ -1,65 +1,50 @@
-# Workflow
+# Workflow · 首次使用
 
-From copy to a pinned workspace in four steps. Daily controls are on [Usage](Usage).
+[English](#english) | [简体中文](#简体中文)
 
-从复制到桌面置顶，四步就够。日常操作细节见 [使用](Usage)。
+```mermaid
+flowchart LR
+    A["Copy · 复制"] --> B{"Listening? · 监听中？"}
+    B -->|Yes| C["Type and privacy filters · 类型与隐私过滤"]
+    C -->|Allowed| D{"Pin service · 置顶服务"}
+    C -->|Allowed| E{"History service · 历史记录服务"}
+    D -->|On| F["Popup · 临时卡片"]
+    E -->|On| H["SQLite · 本地历史"]
+    H --> I["Find or favorite · 查找或收藏"]
+    F -->|Pin| G["Pinned card · 置顶卡片"]
+    I -->|Pin| G
+```
 
 ## English
 
-ClipAnchor stays out of the way until a clip needs to stay visible, be found again, or be protected from cleanup.
+### Try one clip
 
-### 1. Copy normally
+1. Open **Settings → Basic**. Leave **Pin service** and **History service** on. Under **Privacy**, check that listening is active and text capture is enabled.
+2. Copy a harmless line such as `Room 302 · 14:30`. A card appears without taking focus. Move the pointer over it to reveal the buttons. The default dismissal delay is three seconds.
+3. Select **Pin**. Drag the card beside your notes, then switch windows. The card stays visible. Favorite it and close it with **Unpin**.
+4. Open **Clipboard**, search for `302`, and look in Favorites. Pin the result to see it again without changing the system clipboard. Double-click the row if you want to paste it elsewhere.
 
-Text, images, files, folders, and mixed file selections are captured by the local clipboard service when **Pin Service** is on. **History Service** decides whether a non-sensitive clip is also stored.
+### Try a quieter setup
 
-### 2. Review the popup
+Turn off only **Pin service** and copy a different line. It should appear in history without a card. To avoid recording the next copy, pause listening **before** copying. Resume when ready.
 
-A compact card appears without taking focus. Actions stay quiet until you hover or interact. If you do nothing, the card can auto-destroy after the delay set in Settings.
+If no card or record appears, check [the two services](Features#english) and [troubleshooting](FAQ#english).
 
-### 3. Pin what matters
-
-An unpinned card shows **Pin** and **Close**. **Pin** keeps the card above other windows and reveals **Copy**, **Unpin**, favorite, and text edit. A pinned card can be dragged and resized. Dragging does not change the default anchor used for the next new card. Escape closes an unpinned card only after that card has focus. On a pinned card, Escape asks before it dismisses the card.
-
-### 4. Manage later
-
-Use the Clipboard page for search, type filters, favorites, and pin-from-history. Use Settings for JSON/CSV export, cleanup by age, language, appearance, and log retention.
-
-### First session
-
-1. Start ClipAnchor and leave **Pin Service** and **History Service** enabled.
-2. Copy text, an image, or a file and confirm a card appears.
-3. Pin one card so it stays visible while you keep working.
-4. Open the Clipboard page, favorite one record, and pin that record again from the list.
-5. In Settings, set the sensitive filter, theme, language, and cleanup behavior. Shortcut and popup-position controls appear on Windows and macOS only.
-
-After launch-at-startup is enabled, the next sign-in uses Lite mode. Double-click the tray icon or choose **Show ClipAnchor**. Windows and macOS can also use the main-window shortcut. See [Platforms](Platforms).
+[Usage](Usage#english) · [Settings](Settings#english) · [Privacy](Privacy#english) · [Home](Home#english)
 
 ## 简体中文
 
-只有当内容需要保持可见、稍后找回，或避免被清理时，ClipAnchor 才多做一步。
+### 用一条记录试一遍
 
-### 1. 正常复制
+1. 打开**设置 → 基础设置**，保持**置顶服务**和**历史记录服务**开启。在**隐私**里确认监听未暂停，允许捕获文本。
+2. 复制一行不含隐私的内容，例如 `302 会议室 · 14:30`。卡片出现时不会抢走焦点。默认三秒后自动关闭，移入鼠标即可看到操作按钮。
+3. 点击**钉住**，把卡片拖到笔记旁，再切换窗口。卡片仍然可见。点击**加入收藏**，然后用**取消置顶**关闭卡片。
+4. 打开**剪贴板**，搜索 `302`，查看收藏列表。从记录重新钉住可以再次对照，系统剪贴板不会改变。如果需要在别处粘贴，双击记录即可复制。
 
-**置顶服务**开启时，本地剪贴板服务会捕获文本、图片、文件、文件夹和多文件选择。**历史记录服务**决定非敏感内容是否同时入库。
+### 试试安静记录
 
-### 2. 查看弹窗
+只关闭**置顶服务**，再复制另一段文字。历史里会出现新记录，桌面不弹窗。如果下一次复制不希望留下记录，请在**复制前**暂停监听，用完再恢复。
 
-紧凑卡片出现时不抢焦点。操作在悬停或交互前保持安静。若不去管它，卡片会按设置里的延迟自动销毁。
+如果卡片和历史都没出现，请查看[两个服务的组合](Features#简体中文)和[常见问题](FAQ#简体中文)。
 
-### 3. 置顶重要内容
-
-未置顶卡片显示 **Pin** 和 **关闭**。**Pin** 让卡片留在其他窗口之上，并显示 **复制**、**取消置顶**、收藏和文本编辑。已置顶卡片可以拖动和调节大小。拖动不会改变下一张新卡片的默认锚点。未置顶卡片只有在获得焦点后，Esc 才会关闭它。已置顶卡片按 Esc 时会先要求确认。
-
-### 4. 稍后管理
-
-在剪贴板页搜索、按类型筛选、收藏，或从历史重新置顶。在设置里做 JSON/CSV 导出、按天数清理、语言、外观和日志保留。
-
-### 第一次使用
-
-1. 启动 ClipAnchor，保持**置顶服务**和**历史记录服务**开启。
-2. 复制一段文本、一张图片或一个文件，确认卡片出现。
-3. 置顶一张卡片，让它在你继续工作时保持可见。
-4. 打开剪贴板页，收藏一条记录，再从列表把这条记录重新置顶。
-5. 在设置里配置敏感过滤、主题、语言和清理策略。快捷键和弹窗位置只在 Windows 与 macOS 上显示。
-
-开启开机启动后，下次登录进入轻量模式。双击托盘图标或选择**显示 ClipAnchor**。Windows 与 macOS 也可以用主窗口快捷键。平台差异见 [平台](Platforms)。
+[使用指南](Usage#简体中文) · [设置详解](Settings#简体中文) · [隐私保护](Privacy#简体中文) · [首页](Home#简体中文)

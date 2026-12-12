@@ -1,9 +1,15 @@
-# Installation
+# Installation · 安装
 
-Installation lives on [Download](Download): release assets, the Windows install command, Homebrew, and version checks.
+[English](#english) | [简体中文](#简体中文)
 
-安装说明已并入 [下载](Download)，包括发布文件、Windows 安装命令、Homebrew 和版本检查。
+## English
 
-Source builds are on [Development](Development).
+Go to **[Download and installation](Download#english)** to choose an installer, follow the Finder instructions or [switch Homebrew taps](Download#homebrew).
 
-从源码构建见 [开发](Development)。
+[Workflow](Workflow#english) · [Home](Home#english)
+
+## 简体中文
+
+请前往**[下载与安装](Download#简体中文)**选择安装包、查看 Finder 拖放步骤，或[切换 Homebrew Tap](Download#homebrew-1)。
+
+[首次使用](Workflow#简体中文) · [首页](Home#简体中文)

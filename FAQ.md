@@ -1,175 +1,129 @@
-# FAQ
+# FAQ · 常见问题
 
-Short answers. Longer explanations live on the linked pages.
-
-短答案。更完整的说明在链接页面里。
+[English](#english) | [简体中文](#简体中文)
 
 ## English
 
-### Where is my data stored?
+Start with the symptom. If it persists, include the platform, version, steps and sanitized logs in an [issue](https://github.com/SELFEMO/ClipAnchor/issues).
 
-Not always beside the executable.
+### Installation and startup
 
-- Windows: `data\` next to the program.
-- macOS: `~/Library/Application Support/ClipAnchor`.
-- Linux: beside the program when that folder is writable; otherwise `~/.local/share/ClipAnchor/data` or `$XDG_DATA_HOME/ClipAnchor/data`. Homebrew sets `CLIPANCHOR_DATA_DIR`.
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| **macOS blocks the first launch** | The app lacks Developer ID signing and notarization. | Check the source and follow the linked Apple guidance. For a damaged-file alert, verify the download before proceeding. [Download](Download#english) |
+| **The Linux package will not open** | GTK 3, WebKitGTK 4.1 or Ayatana AppIndicator may be missing. | Install the runtime packages for your distribution and check the CPU architecture. [Platforms](Platforms#english) |
+| **No main window at login** | Autostart launches Lite mode. A second launch wakes the existing process. | Choose **Show ClipAnchor** in the tray or press `Ctrl+Shift+X` on Windows or macOS. [Usage](Usage#english) |
+| **The development port is busy** | Another process or the OS reserved it. | Use the desktop launcher from the project root so Vite and Tauri share the selected loopback port. [Development](Development#english) |
 
-Details, including what each subdirectory holds, are on [Data](Data).
+### Clipboard monitoring
 
-### What happens at startup if autostart is on?
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| **No popup after copying** | Pin service may be off, capture paused, the type excluded or a filter matched. | Review Basic and Privacy. Resume, then copy a new harmless line. [Settings](Settings#english) |
+| **A card appeared but history is empty** | History service runs independently. A search or filter may also hide the result. | Clear the search, switch to All and enable History service for new copies. [Features](Features#english) |
+| **A file appears as text** | The source application may have provided a string instead of a file list. | Copy the file from the system file manager and check that its original path still exists. [Platforms](Platforms#english) |
 
-Lite mode. The main window stays hidden. The tray, clipboard monitor, and database keep running. Double-click the tray icon or choose **Show ClipAnchor**. Windows and macOS can also use `Ctrl+Shift+X`.
+### Cards and pinning
 
-### Can I export history?
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| **A card disappears or cuts off long text** | Temporary cards time out and the popup has no internal scrollbar. | Hover, pin and enlarge the card. Adjust the delay for later copies. [Usage](Usage#english) |
+| **A repeat copy has no new row or popup** | A matching record can be refreshed and an identical pinned card can suppress a new popup. | Check the existing card. Pinning from history also reuses a record without copying it again. [Usage](Usage#english) |
+| **New cards return to the old position** | Dragging a card changes that window only. | Set the start point on the position map on Windows or macOS. Linux uses desktop placement. [Settings](Settings#english) |
 
-Yes. JSON keeps the full records. CSV includes metadata: type, paths, timestamps, size, hash, and favorite state. Files go to the `exports/` directory inside the data folder.
+### Data and recovery
 
-### Why does a normal clear leave favorites?
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| **History looks empty after moving** | The copy may be using a different data folder. | Check the database path. Quit before restoring the full backup, including resources, and keep both copies until verified. [Data](Data#english) |
+| **An import stops at a row** | A field may be invalid or an image path unreadable. | Inspect the reported row. Restore the source image and select the matching JSON or CSV action. The save dialog determines where exports go. [Data](Data#english) |
+| **Favorites survived a cleanup** | Routine clearing protects them. | Unfavorite only the records you intend to remove. Force clear also deletes favorites. [Usage](Usage#english) |
+| **Capture is paused after a settings error** | ClipAnchor could not load settings and started with protective defaults. | Keep the damaged file, restore or save settings and review privacy before resuming. [Data](Data#english) |
 
-Favorites are the records you asked to keep. Normal clear and the default age cleanup skip them. Unfavorite a row, or use force clear, which warns first. See [Usage](Usage).
+### System integration
 
-### Does pinning from history create another history row?
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| **Autostart stopped after moving the app** | The login entry may reference an old path. | Launch the intended copy. Check Task Manager on Windows or toggle launch at startup on macOS or Linux. [Platforms](Platforms#english) |
+| **A shortcut is missing or conflicts** | Linux hides global shortcuts. Other desktops can reserve key combinations. | Use the tray, or change the combination where shortcut settings are available. [Settings](Settings#english) |
+| **Are `f_*` files logs?** | They are typically WebView2 cache files on Windows. | Check the current profile path. For rotating application logs use Log management, with seven days of retention by default. [Data](Data#english) |
 
-No. The card is built from the stored record. The clipboard is not rewritten, so the monitor does not treat it as a new copy.
+### Languages and translation
 
-### Why is there no scrollbar on a popup?
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| **Generation pauses or a language is unavailable** | The provider may be rate-limited or the pack may contain invalid JSON. | Retry later, change providers or repair the file. Reload language files after a manual edit. [Language packs](Language-packs#english) |
+| **A key works only until restart** | Credential storage may be locked or unavailable. | Check Keychain, DPAPI or Secret Service and save again. Never include the key in an issue. [Privacy](Privacy#english) |
 
-The card is a short-lived desktop surface. Long text is clipped. Pin the card and resize it, or open the record in history. The main window uses thin scrollbars that appear when you hover a scroll area.
+### Updates and distribution
 
-### The main window did not appear after login. Is that a failure?
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| **No package matches my device** | The release may not include the required architecture or format. | Compare the version in Settings with the release assets. The CLI also accepts `--version` and `-V`. [Download](Download#english) |
+| **Automatic installation stops** | The manifest or package digest may be missing or inconsistent. | Review the release and logs. Do not install a file with a mismatched hash. [Updates](Updates#english) |
+| **Homebrew shows a different version** | The tap tracks stable releases and can publish same-version rebuilds. | Check the source tap and its publication status. Follow the platform upgrade or migration steps for that tap. [Download](Download#english) |
 
-No, when launch at startup is enabled. That path is Lite mode. Use the tray, or the main-window shortcut on Windows and macOS.
-
-### What if I start ClipAnchor twice?
-
-The second launch wakes the instance that is already running and brings its window forward. Monitoring and database writes stay on one process.
-
-### Autostart stopped working after I moved the app.
-
-On Windows, the next manual launch repairs the executable path and keeps the enabled or disabled state from Task Manager. On macOS or Linux, turn launch at startup off and on again so the login item points at the new path. Linux details are on [Platforms](Platforms).
-
-### Why are there many `f_*` files under AppData?
-
-Those are WebView2 or Chromium cache blocks, not clipboard history. Current builds store the WebView2 profile in `data\webview2\`. An older `AppData\Local\com.clipanchor.desktop\EBWebView` folder is left in place during upgrade. Quit every ClipAnchor process, then delete that old folder yourself if you want the space back.
-
-### How do I see the version from a terminal?
-
-```powershell
-clipanchor.exe --version
-clipanchor.exe -V
-```
-
-macOS and Linux pass the same flags to `clipanchor`. The process prints the version and exits. It does not open the window.
-
-### Do logs grow without a limit?
-
-The active log rotates, and archives are deleted by age and by count. The default retention is 7 days. Settings → Log management can change retention, open the folder, or clear logs. Clipboard body text is not written to the log. See [Privacy](Privacy).
-
-### How do updates choose a package?
-
-Windows in-app update uses `ClipAnchor_Windows_x64.exe`, not a silent MSI. macOS uses an architecture-matched DMG. Linux uses DEB or RPM. A prompt at startup appears when a compatible package is already downloaded. See [Updates](Updates).
-
-### The updater says there is no matching package.
-
-The release exists, but no asset name fits this OS and CPU. Publish names such as `ClipAnchor_Windows_x64.exe`, `ClipAnchor_macOS_arm64.dmg`, `ClipAnchor_Linux_x64.deb`, and `ClipAnchor_Linux_x64.rpm`. Windows ARM64, Intel Mac, and Linux ARM64 packages are not in the verified set.
-
-### `desktop:dev` says the port is unavailable.
-
-Windows may reserve a TCP port, or another program may hold it. The dev launcher selects another loopback port and points Vite and Tauri at that address. See [Development](Development).
-
-### Why are shortcuts or popup position missing?
-
-You are on Linux. Those controls are hidden because Wayland and desktop portals cannot guarantee them. Use the tray, the main window, and drag a pinned card. See [Platforms](Platforms).
-
-### A copied file became plain text.
-
-File clipboard formats differ by operating system. ClipAnchor reads path lists and `file://` text. Some platform-specific formats are not available everywhere.
-
-### How do I add another language?
-
-Put a BCP 47 JSON pack in the active `locales/` directory and click **Reload language packs**. See [Language packs](Language-packs).
+[Workflow](Workflow#english) · [Settings](Settings#english) · [Data](Data#english) · [Home](Home#english)
 
 ## 简体中文
 
-### 数据存在哪里？
+请从现象入手。如果问题仍然存在，可在[问题反馈](https://github.com/SELFEMO/ClipAnchor/issues)中附上平台、版本、操作步骤和脱敏日志。
 
-并不总是在程序旁边。
+### 安装与启动
 
-- Windows：程序旁边的 `data\`。
-- macOS：`~/Library/Application Support/ClipAnchor`。
-- Linux：安装目录可写时在程序旁边；否则是 `~/.local/share/ClipAnchor/data` 或 `$XDG_DATA_HOME/ClipAnchor/data`。Homebrew 会设置 `CLIPANCHOR_DATA_DIR`。
+| 现象 | 可能原因 | 如何处理 |
+|---|---|---|
+| **macOS 拦截首次启动** | 应用没有 Developer ID 签名和公证。 | 核实来源并参阅 Apple 指引。若提示文件损坏，请先核查下载文件。 [下载与安装](Download#简体中文) |
+| **Linux 安装后打不开** | 可能缺少 GTK 3、WebKitGTK 4.1 或 Ayatana AppIndicator。 | 安装发行版对应的运行库，核对 CPU 架构。 [平台差异](Platforms#简体中文) |
+| **登录后看不到主窗口** | 自启动会进入轻量模式。再次启动会唤醒已有进程。 | 在托盘选择**显示 ClipAnchor**，或在 Windows、macOS 按 `Ctrl+Shift+X`。 [使用指南](Usage#简体中文) |
+| **开发端口被占用** | 其他进程占用端口，或端口被系统保留。 | 从项目根目录使用桌面启动器，让 Vite 和 Tauri 使用同一个可用回环端口。 [开发指南](Development#简体中文) |
 
-每个子目录里有什么，见 [数据](Data)。
+### 剪贴板监听
 
-### 开启自启动后，开机时会发生什么？
+| 现象 | 可能原因 | 如何处理 |
+|---|---|---|
+| **复制后不弹窗** | 置顶服务关闭、监听暂停、类型未勾选或命中过滤。 | 检查基础设置与隐私，恢复后复制一段新的普通文本。 [设置详解](Settings#简体中文) |
+| **有卡片却找不到历史** | 历史记录服务独立工作，搜索或分类也可能隐藏结果。 | 清空搜索并切到全部，开启历史记录服务后重新复制。 [功能特性](Features#简体中文) |
+| **文件显示为文本** | 来源应用可能只提供了文本格式。 | 从系统文件管理器复制文件，并确认原路径仍然有效。 [平台差异](Platforms#简体中文) |
 
-进入轻量模式。主窗口保持隐藏。托盘、剪贴板监听和数据库继续运行。双击托盘图标或选择**显示 ClipAnchor**。Windows 和 macOS 也可以按 `Ctrl+Shift+X`。
+### 弹窗与置顶
 
-### 可以导出历史记录吗？
+| 现象 | 可能原因 | 如何处理 |
+|---|---|---|
+| **弹窗消失或长文本显示不全** | 临时卡片会超时关闭，内部没有滚动条。 | 移入鼠标，钉住并放大卡片，必要时延长自动销毁时间。 [使用指南](Usage#简体中文) |
+| **重复复制没有新行或新卡片** | 已有记录可被刷新，相同内容已置顶时也可能不再弹窗。 | 查看已有卡片。从历史钉住也会复用记录，不会再复制一次。 [使用指南](Usage#简体中文) |
+| **新卡片仍在原来的位置** | 拖动只改变当前卡片的位置。 | 在 Windows 或 macOS 的位置地图上设置起点。Linux 由桌面环境安排窗口。 [设置详解](Settings#简体中文) |
 
-可以。JSON 保留完整记录。CSV 包含类型、路径、时间、大小、哈希和收藏状态。文件写到数据目录里的 `exports/`。
+### 数据与恢复
 
-### 为什么普通清空不会删除收藏？
+| 现象 | 可能原因 | 如何处理 |
+|---|---|---|
+| **迁移后历史为空** | 新副本可能使用了另一个目录。 | 核对数据库路径。退出后再恢复包含资源的完整备份，核实前保留两份数据。 [数据管理](Data#简体中文) |
+| **导入卡在某条记录** | 字段可能无效，或图片路径不可读。 | 查看报错序号，补回图片并选择匹配的 JSON 或 CSV 操作。导出位置由保存对话框决定。 [数据管理](Data#简体中文) |
+| **清理后收藏仍在** | 普通清理会保护收藏。 | 只取消需要删除的记录的收藏。强制清空会连收藏一起删除。 [使用指南](Usage#简体中文) |
+| **设置报错后监听暂停** | 读取失败时程序使用保护性配置。 | 保留受损文件，恢复或重新保存设置，复核隐私后再恢复监听。 [数据管理](Data#简体中文) |
 
-收藏是你明确要求留下的记录。普通清空和默认的按天数清理都会跳过它们。先取消收藏，或使用会事先警告的强制清空。见 [使用](Usage)。
+### 系统集成
 
-### 从历史置顶会不会再写一条历史？
+| 现象 | 可能原因 | 如何处理 |
+|---|---|---|
+| **移动程序后无法自启动** | 登录项可能引用旧路径。 | 手动打开目标副本。Windows 检查任务管理器，macOS 或 Linux 重新切换自启动开关。 [平台差异](Platforms#简体中文) |
+| **快捷键缺失或冲突** | Linux 隐藏全局快捷键，其他系统可能占用组合键。 | 使用托盘，或在支持快捷键的平台更换组合键。 [设置详解](Settings#简体中文) |
+| **`f_*` 是日志吗？** | Windows 上这些文件通常是 WebView2 缓存。 | 先核对当前配置目录。应用日志请在日志管理中查看，默认保留七天。 [数据管理](Data#简体中文) |
 
-不会。卡片来自已保存的记录，剪贴板不会被改写，监听也不会把它当成一次新的复制。
+### 语言与翻译
 
-### 为什么弹窗没有滚动条？
+| 现象 | 可能原因 | 如何处理 |
+|---|---|---|
+| **生成暂停或语言不可用** | 服务可能限流，语言包也可能有 JSON 错误。 | 稍后重试、切换服务商或修复文件，手动修改后刷新语言文件。 [扩展语言包](Language-packs#简体中文) |
+| **密钥重启后失效** | 凭据存储可能被锁定或不可用。 | 检查钥匙串、DPAPI 或 Secret Service 后重新保存。反馈问题时不要提供密钥。 [隐私保护](Privacy#简体中文) |
 
-卡片是短停留的桌面表面。长文本会被裁切。把卡片置顶后拉大，或在历史里打开这条记录。主窗口的滚动条很细，悬停在可滚动区域上才会出现。
+### 更新与分发
 
-### 登录后没有主窗口，是不是坏了？
+| 现象 | 可能原因 | 如何处理 |
+|---|---|---|
+| **没有适用安装包** | 发布可能缺少当前架构或格式。 | 对照设置里的版本和发布资产，命令行也可用 `--version` 或 `-V` 查询。 [下载与安装](Download#简体中文) |
+| **自动安装停止** | 可能缺少清单或软件包摘要不一致。 | 检查发布页和日志。不要安装哈希不符的文件。 [软件更新](Updates#简体中文) |
+| **Homebrew 显示的版本不同** | 统一 Tap 跟踪正式版，支持同号重建。 | 核对来源 Tap 和发布状态，按对应平台说明升级或切换。 [下载与安装](Download#简体中文) |
 
-开启了开机启动时，这是预期行为，也就是轻量模式。用托盘打开；Windows 和 macOS 也可以用主窗口快捷键。
-
-### 重复启动会怎样？
-
-第二次启动会唤醒已经在运行的实例，并把窗口调到前台。监听和数据库写入仍然只有一个进程。
-
-### 移动程序之后自启动失效了。
-
-Windows 上，下次手动打开会修好可执行文件路径，并保留你在任务管理器里选的启用或禁用。macOS 或 Linux 上，把开机启动关掉再打开，登录项才会指向新路径。Linux 细节见 [平台](Platforms)。
-
-### AppData 里为什么有很多 `f_*` 文件？
-
-那是 WebView2 或 Chromium 的缓存块，不是剪贴板历史。当前版本把 WebView2 配置放在 `data\webview2\`。升级不会自动删除旧的 `AppData\Local\com.clipanchor.desktop\EBWebView`。完全退出所有 ClipAnchor 进程后，可以自己删掉那个旧目录。
-
-### 怎样在终端里看版本？
-
-```powershell
-clipanchor.exe --version
-clipanchor.exe -V
-```
-
-macOS 和 Linux 把同样的参数传给 `clipanchor`。进程打印版本后退出，不打开窗口。
-
-### 日志会不会一直变大？
-
-当前日志会轮转，归档按天数和数量删除。默认保留 7 天。设置 → 日志管理可以改保留天数、打开目录或清空日志。日志不写剪贴板正文。见 [隐私](Privacy)。
-
-### 更新怎样选择安装包？
-
-Windows 应用内更新使用 `ClipAnchor_Windows_x64.exe`，不用静默 MSI。macOS 使用架构匹配的 DMG。Linux 使用 DEB 或 RPM。启动时只有兼容安装包已经下载好，才会主动提示。见 [更新](Updates)。
-
-### 更新提示没有匹配的安装包。
-
-发布存在，但没有适合当前系统和 CPU 的文件名。发布时使用 `ClipAnchor_Windows_x64.exe`、`ClipAnchor_macOS_arm64.dmg`、`ClipAnchor_Linux_x64.deb`、`ClipAnchor_Linux_x64.rpm` 这类名字。Windows ARM64、Intel Mac 和 Linux ARM64 不在已验证的发布集合里。
-
-### `desktop:dev` 提示端口不可用。
-
-Windows 可能把某个 TCP 端口留给系统，或其他程序占用了它。开发启动器会改选另一个回环端口，并让 Vite 和 Tauri 使用这个地址。见 [开发](Development)。
-
-### 为什么没有快捷键或弹窗位置？
-
-你在 Linux 上。这两项被隐藏，是因为 Wayland 和桌面门户无法保证它们生效。请用托盘、主窗口，以及拖动已置顶卡片。见 [平台](Platforms)。
-
-### 复制的文件变成了纯文本。
-
-各系统的文件剪贴板格式不一样。ClipAnchor 读取路径列表和 `file://` 文本。有些平台专用格式并不是到处都有。
-
-### 怎样增加一种语言？
-
-把 BCP 47 风格的 JSON 语言包放到当前的 `locales/`，然后点击**刷新语言包**。见 [语言包](Language-packs)。
+[首次使用](Workflow#简体中文) · [设置详解](Settings#简体中文) · [数据管理](Data#简体中文) · [首页](Home#简体中文)

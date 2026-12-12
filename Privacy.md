@@ -1,71 +1,73 @@
-# Privacy
+# Privacy · 隐私保护
 
-Local first, with maintenance controls. ClipAnchor processes clipboard content on this machine. It does not upload clips to a cloud clipboard.
-
-本地优先，也便于维护。ClipAnchor 在本机处理剪贴板内容，不会把剪贴内容上传到云端。
+[English](#english) | [简体中文](#简体中文)
 
 ## English
 
+### Before copying a secret
+
+ClipAnchor processes clipboard content locally. In **Settings → Privacy**, turn on **Pause clipboard listening** before copying a password or private screenshot. You can also use the tray or `Ctrl+Shift+S` on Windows and macOS. On resume, ClipAnchor starts from the current clipboard and waits for the next change. Copies made during the pause are skipped. Pausing leaves existing history and the system clipboard intact.
+
 ### Sensitive filter
 
-Settings exposes two modes:
-
-| Mode | Behavior |
+| Mode | What it does |
 |---|---|
-| Off | Clips are eligible for popups and history, subject to the other services you enabled. |
-| Light | Local rules skip likely secrets from both the popup and history. Existing history is left as it is. |
+| Off (default) | Enabled capture types can reach both services. |
+| Light | Skip likely secrets before creating cards or saving records. Existing history stays intact. |
 
-Light mode looks at text and file names. It is aimed at private-key blocks, explicit secret assignments, tokens, passwords, card numbers, phone numbers, China identity numbers, and one-time codes. Long prose, code, and logs are not discarded as a whole; only lines that look like an explicit secret assignment are treated as sensitive. Images are not classified as sensitive text. A previously stored `smart` value is normalized to Light. There is no separate Smart control in the current settings UI.
+Light checks text and filenames for private keys, explicit credential assignments, tokens, passwords, card or phone numbers, Chinese identity numbers and verification codes. Long text uses narrower checks to avoid rejecting entire articles or logs. The rules can miss secrets or flag innocent text. Images receive no text recognition. Disable image capture or pause for sensitive screenshots. A legacy `smart` setting maps to Light.
 
-You can also pause clipboard listening from the tray or the pause shortcut on Windows and macOS. Pause is for a short sensitive copy. The filter is for ongoing protection while listening stays on.
+### Network use and credentials
 
-### What logs contain
+Update checks contact GitHub. Generating or updating a language pack sends English interface strings to the chosen translation provider. Built-in languages and manually installed packs can be used offline. An entered API key is sent to its provider. Only enter it in the translation service controls.
 
-Runtime events go to the log directory described in [Data](Data): startup, autostart, tray, shortcuts, popup create/close, import/export, cleanup, and errors. Logs record content type, record id, size, a hash prefix, and the result. They do not store clipboard body text.
+| System | Credential storage |
+|---|---|
+| Windows | DPAPI protects the local `translation-keys.dpapi` file. |
+| macOS | Keychain |
+| Linux | Secret Service via `secret-tool` |
 
-The active file rotates after it reaches the configured size. Archived files are removed by age and by a maximum archive count. The default archive retention is 7 days. Settings → Log management shows disk use, retention, the log folder, refresh, and cleanup.
+If protected storage is unavailable, a warning indicates session-only use. Unlock the service or restore access and save the key again. A data-folder backup alone cannot guarantee credential recovery on another machine.
 
-### One database writer
+### Logs and sharing
 
-A second launch activates the existing instance instead of opening another monitor against the same database.
+Rotating logs cover startup, tray actions, shortcuts, popup events, imports, exports, cleanup and errors. They can include record IDs, types, sizes and hash prefixes. Clipboard body text is excluded. Filtered items are logged as skipped without a content fingerprint. The default retention is seven days, also subject to the archive count limit.
 
-### Before you share a machine or a bug report
+Before filing an issue, redact paths, identifiers and visible cards. Keep history exports, the entire data directory, settings recovery files, credentials and signing material private. Back up important records and resources before clearing local data.
 
-- Do not keep sensitive clips on a shared computer.
-- Set the filter, content-type filters, and cleanup rules for the way you actually work.
-- Sanitize logs and screenshots before filing an issue.
-- Do not commit `data/`, `.env` files, API keys, signing certificates, or private keys.
-- Export or otherwise back up records you must keep before clearing local data.
+[Settings](Settings#english) · [Data](Data#english) · [Language packs](Language-packs#english) · [FAQ](FAQ#english) · [Home](Home#english)
 
 ## 简体中文
 
-### 敏感过滤
+### 复制机密前
 
-设置里有两种模式：
+ClipAnchor 在本机处理剪贴板内容。复制密码或私人截图前，请打开**设置 → 隐私 → 暂停剪贴板监听**。也可使用托盘，Windows 和 macOS 还可以按 `Ctrl+Shift+S`。恢复时以当前剪贴板为起点，只处理后续变化。暂停期间的内容不会补录。暂停不会清空已有历史或系统剪贴板。
+
+### 敏感过滤
 
 | 模式 | 行为 |
 |---|---|
-| 关闭 | 在你开启的其他服务允许时，剪贴内容可以进入弹窗和历史。 |
-| 轻量 | 本地规则会让疑似机密既不弹窗也不入库。已经存在的历史不会被改写。 |
+| 关闭（默认） | 已允许的内容类型可以进入已开启的两项服务。 |
+| 轻量 | 在创建卡片或写入历史前跳过疑似机密，不改写已有历史。 |
 
-轻量模式检查文本和文件名。它针对私钥块、明确的机密赋值、令牌、密码、卡号、电话号码、中国居民身份证号和一次性验证码。长文章、代码和日志不会被整段丢掉，只有看起来像明确机密赋值的行才会被当成敏感内容。图片不会按敏感文本来分类。以前保存的 `smart` 会规范成轻量。当前设置界面没有单独的“智能”开关。
+轻量模式检查文本和文件名，识别私钥、明确的凭据赋值、令牌、密码、卡号、电话号码、中国居民身份证号和验证码等。长文本采用更窄的判断条件，减少对整篇文章或日志的误判。规则可能漏判或误判。图片不会进行文字识别，处理敏感截图时请关闭图片捕获或暂停监听。旧配置的 `smart` 会转为轻量模式。
 
-也可以从托盘暂停监听；Windows 和 macOS 还有暂停快捷键。暂停适合短暂复制敏感内容。过滤适合监听保持开启时的持续保护。
+### 联网与凭据
 
-### 日志里有什么
+检查更新会访问 GitHub。生成或更新扩展语言包时，程序会把英文界面文案发给选定的翻译服务商。内置语言和手动安装的语言包可离线使用。填写的密钥会随请求发送给对应服务商，请只在翻译服务设置中输入。
 
-运行事件写入 [数据](Data) 中的日志目录：启动、自启动、托盘、快捷键、弹窗创建与关闭、导入导出、清理和错误。日志记录内容类型、记录 ID、大小、哈希前缀和结果，不记录剪贴板正文。
+| 系统 | 凭据存储 |
+|---|---|
+| Windows | 使用 DPAPI 保护本地 `translation-keys.dpapi` 文件。 |
+| macOS | 系统钥匙串（Keychain） |
+| Linux | 通过 `secret-tool` 使用 Secret Service |
 
-当前日志达到设定大小后会轮转。归档按保留天数和最大归档数量清理，默认保留 7 天。设置 → 日志管理可以查看占用、调整保留、打开目录、刷新和清理。
+安全存储不可用时，界面会提示密钥仅在本次会话有效。解锁服务或恢复访问后重新保存。只复制数据目录，无法保证在另一台电脑上恢复凭据。
 
-### 只有一个写入者
+### 日志与分享
 
-再次启动会激活已有实例，而不是再开一套监听去写同一个数据库。
+轮转日志记录启动、托盘操作、快捷键、弹窗、导入导出、清理和错误。日志可能包含记录 ID、类型、大小和哈希前缀，不写入剪贴板正文。敏感过滤命中时只记跳过事件，不记录内容指纹。归档默认保留七天，也受最大归档数量限制。
 
-### 共用电脑或提交问题时
+提交问题前请遮住路径、标识和可见卡片。历史导出、整个数据目录、设置恢复文件、凭据和签名材料均应妥善保管。清空本地数据前，请先备份重要记录和关联资源。
 
-- 不要在共用电脑上长期留下敏感剪贴内容。
-- 按真实用法设置过滤、内容类型和清理规则。
-- 提交 Issue 前对日志和截图脱敏。
-- 不要把 `data/`、`.env`、API Key、签名证书或私钥提交到 Git。
-- 清理本地数据前，先导出或备份必须保留的记录。
+[设置详解](Settings#简体中文) · [数据管理](Data#简体中文) · [扩展语言包](Language-packs#简体中文) · [常见问题](FAQ#简体中文) · [首页](Home#简体中文)
