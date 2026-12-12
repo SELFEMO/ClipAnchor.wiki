@@ -32,7 +32,7 @@ This handbook describes **1.0.1**. Check [Releases](https://github.com/SELFEMO/C
 | macOS Apple Silicon | The local 1.0.1 app and DMG were built. Both app versions, icons, the Finder layout, Applications link and DMG checksum were checked. Installation and launch were outside this check. |
 | Windows x64 · Ubuntu x64 | Prior versions passed desktop smoke checks. The 1.0.1 packages have not been verified here. |
 | Windows ARM64 · Intel Mac · Linux ARM64 | Real-device validation is pending. A build command alone does not establish package availability. |
-| Shared Homebrew tap | The publishing script was exercised offline. First publication, installation, upgrade and migration still require verification. |
+| [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) | The [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) and [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb) both list ClipAnchor 1.0.2. Installation, upgrade and migration remain unverified here. |
 
 [Workflow](Workflow#english) · [FAQ](FAQ#english) · [Home](Home#english)
 
@@ -62,6 +62,6 @@ This handbook describes **1.0.1**. Check [Releases](https://github.com/SELFEMO/C
 | macOS Apple Silicon | 已在本机构建 1.0.1 独立应用和 DMG，核对两份应用的版本、图标、Finder 布局、应用程序快捷入口和 DMG 校验值。本次未安装或启动应用。 |
 | Windows x64、Ubuntu x64 | 历史版本通过桌面冒烟检查，本次未验证这些平台的 1.0.1 安装包。 |
 | Windows ARM64、Intel Mac、Linux ARM64 | 仍待真机验证。构建脚本中列出的目标不代表已有可用安装包。 |
-| 统一 Homebrew Tap | 发布脚本已做离线演练，首次发布、安装、升级及旧用户切换仍待验收。 |
+| [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) | [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) 和 [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb) 均已发布 ClipAnchor 1.0.2 配方。本次未验证安装、升级和迁移。 |
 
 [首次使用](Workflow#简体中文) · [常见问题](FAQ#简体中文) · [首页](Home#简体中文)
