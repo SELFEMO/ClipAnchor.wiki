@@ -41,7 +41,9 @@ For a specific target, use the matching desktop script as the final build step a
 | Intel Mac | `npm run desktop:build:macos-x64` | `ClipAnchor_macOS_x64.app` and `ClipAnchor_macOS_x64.dmg` if built |
 | Linux x86_64 | `npm run desktop:build:linux-x64` | `ClipAnchor_Linux_x64.deb` and `ClipAnchor_Linux_x64.rpm` |
 
-Prepare the ARM64 Mac target with `rustup target add aarch64-apple-darwin` if needed. Tauri writes bundles under `src-tauri/target/release/bundle/` or `src-tauri/target/<target-triple>/release/bundle/`. The collector names the standalone app by architecture. Distribute the DMG with **ClipAnchor.app** inside and keep the regular Windows in-app update asset as the NSIS EXE.
+To build both Mac targets, install them once with `rustup target add aarch64-apple-darwin x86_64-apple-darwin`. Use `npm run desktop:build:macos:all` as the final step of the clean build above. It builds and collects ARM64 first, then x64 only if ARM64 succeeds. There is no intermediate clean. Expect both APP/DMG pairs listed above in `release/` and both DMGs in `SHA256SUMS`. The Homebrew cask still uses only the ARM64 DMG.
+
+Tauri writes bundles under `src-tauri/target/release/bundle/` or `src-tauri/target/<target-triple>/release/bundle/` for a named target. The collector names the standalone app by architecture. Distribute the DMG with **ClipAnchor.app** inside and keep the regular Windows in-app update asset as the NSIS EXE.
 
 ### 3. Check the artwork and DMG
 
@@ -101,7 +103,9 @@ npm run clean; npm install --registry=https://registry.npmmirror.com; npm run de
 | Intel Mac | `npm run desktop:build:macos-x64` | 构建成功时生成 `ClipAnchor_macOS_x64.app` 和 `ClipAnchor_macOS_x64.dmg` |
 | Linux x86_64 | `npm run desktop:build:linux-x64` | `ClipAnchor_Linux_x64.deb` 和 `ClipAnchor_Linux_x64.rpm` |
 
-首次构建 Mac ARM64 时按需执行 `rustup target add aarch64-apple-darwin`。Tauri 将产物写入 `src-tauri/target/release/bundle/` 或 `src-tauri/target/<target-triple>/release/bundle/`。收集脚本为独立应用加上架构后缀。对外分发的 DMG 内保留 **ClipAnchor.app**，Windows 应用内更新继续使用 NSIS EXE。
+首次构建两个 Mac 架构时，执行 `rustup target add aarch64-apple-darwin x86_64-apple-darwin` 安装两个目标。将上方完整构建命令的最后一步换为 `npm run desktop:build:macos:all`。脚本先构建并收集 ARM64 产物，成功后才构建 x64，中途不清理。完成后，`release/` 应包含上表中的两套 APP 和 DMG，`SHA256SUMS` 应包含两份 DMG。Homebrew Cask 仍只使用 ARM64 DMG。
+
+Tauri 将产物写入 `src-tauri/target/release/bundle/` 或 `src-tauri/target/<target-triple>/release/bundle/`。收集脚本为独立应用加上架构后缀。对外分发的 DMG 内保留 **ClipAnchor.app**，Windows 应用内更新继续使用 NSIS EXE。
 
 ### 3. 核对图标和 DMG
 
