@@ -59,18 +59,18 @@ Each build hashes **all installer files currently in** `release/`. Collect only 
 node --input-type=module -e "import { writeChecksumManifest } from './scripts/release-checksums.mjs'; writeChecksumManifest('release')"
 ```
 
-An unpacked `.app`, a portable archive and screenshots are outside the manifest. Check that each installer has one matching entry. Upload those exact files and the final `SHA256SUMS` to **one draft** before publishing. Never substitute a per-host manifest or hashes from an earlier release.
+An unpacked `.app`, a portable archive and screenshots are outside the manifest. Check that each installer has one matching entry. For in-app automatic installation and the Windows installer script, upload those exact files and the final `SHA256SUMS` to **one draft** before publishing. Never substitute a per-host manifest or hashes from an earlier release.
 
 ### 5. Publish and check the tap
 
 1. In [ClipAnchor’s Actions secrets](https://github.com/SELFEMO/ClipAnchor/settings/secrets/actions) set `HOMEBREW_TAP_TOKEN` separately. Use a fine-grained PAT limited to [SELFEMO/homebrew-tap](https://github.com/SELFEMO/homebrew-tap) with **Contents → Read and write**. The owner needs permission to push to the default branch. Keep the value out of documentation, commands and logs.
 2. Tag the commit containing the [workflow](https://github.com/SELFEMO/ClipAnchor/blob/main/.github/workflows/homebrew.yml) and [templates](https://github.com/SELFEMO/ClipAnchor/tree/main/.github/homebrew). Use `release-v1.0.1` for Cargo `1.0.1` and leave **Set as a pre-release** off. The `published` event triggers the workflow. Tags starting with `pre-release-v` and GitHub prereleases are skipped.
-3. Check [Actions](https://github.com/SELFEMO/ClipAnchor/actions) and the tap diff. The workflow reads the event’s release ID and compares the GitHub SHA-256 digests for the uploaded ARM64 DMG and x64 DEB with their unique manifest entries. Both must pass. A change produces one commit limited to `Casks/clipanchor.rb` and `Formula/clipanchor.rb`.
+3. Homebrew handles `ClipAnchor_macOS_arm64.dmg` and `ClipAnchor_Linux_x64.deb` independently. Each uploaded package needs a valid GitHub SHA-256 digest. If `SHA256SUMS` exists, each eligible package must have exactly one matching entry. Missing platforms stay untouched. An invalid digest or conflicting manifest stops the entire write. Check the single commit for changed recipes in `Casks/clipanchor.rb` and/or `Formula/clipanchor.rb`. To sync an existing release or add a platform later, open [Actions → Publish ClipAnchor to Homebrew](https://github.com/SELFEMO/ClipAnchor/actions/workflows/homebrew.yml) → **Run workflow**, select `main` and enter the original tag (e.g. `release-v1.0.2`). This uses the current workflow and the tagged Cargo version. Refresh any existing manifest before syncing.
 4. Verify installation, upgrade, normal uninstall and old-tap migration on the supported systems. Check existing records and launch at login. Keep the old root recipes frozen until first acceptance. Record actual results before announcing availability.
 
 | Outcome | Maintainer action |
 |---|---|
-| Missing package, missing digest or mismatched checksum | Inspect the assets and final manifest for that release. Resolve the discrepancy before rerunning. Neither recipe should advance alone. |
+| Platform missing or invalid digest | Skip absent platforms. If a digest fails, correct the discrepancy before syncing. Downgrade protection applies per platform. |
 | Older version or unchanged rerun | Expect no new commit. A lower numeric version cannot replace a higher one. |
 | Same tag, changed package | Publication stops. Use `release-v1.0.1-rebuild` for one rebuild with Cargo still at `1.0.1`. The cask becomes `1.0.1,1` and the formula adds `revision 1`. Bump the product version for the next change to reset the revision. |
 | Push rejected | Check token permissions and branch rules. If another project advanced the tap, rerun against the current branch. Never force-push. |
@@ -121,18 +121,18 @@ Tauri 将产物写入 `src-tauri/target/release/bundle/` 或 `src-tauri/target/<
 node --input-type=module -e "import { writeChecksumManifest } from './scripts/release-checksums.mjs'; writeChecksumManifest('release')"
 ```
 
-独立 `.app` 目录、便携压缩包和截图不在清单内。核对每个安装包只有一条对应记录。发布前，将参与计算的原文件和最终的 `SHA256SUMS` 一起上传至**同一份发布草稿**。不要用某台主机的局部清单或历史版本摘要代替。
+独立 `.app` 目录、便携压缩包和截图不在清单内。核对每个安装包只有一条对应记录。为了支持应用内自动安装和 Windows 安装脚本，发布前请将参与计算的原文件和最终的 `SHA256SUMS` 一起上传至**同一份发布草稿**。不要用某台主机的局部清单或历史版本摘要代替。
 
 ### 5. 发布并核对统一 Tap
 
 1. 在 [ClipAnchor 的 Actions Secrets](https://github.com/SELFEMO/ClipAnchor/settings/secrets/actions) 中单独配置 `HOMEBREW_TAP_TOKEN`。细粒度 PAT 只授权 [SELFEMO/homebrew-tap](https://github.com/SELFEMO/homebrew-tap) 的 **Contents → Read and write**。令牌所属账号需要有权推送默认分支。密钥值不得出现在文档、命令或日志中。
 2. 标签应指向包含[工作流](https://github.com/SELFEMO/ClipAnchor/blob/main/.github/workflows/homebrew.yml)和[模板](https://github.com/SELFEMO/ClipAnchor/tree/main/.github/homebrew)的提交。Cargo 为 `1.0.1` 时使用 `release-v1.0.1`，勿勾选预发布。工作流监听 `published` 事件，跳过 `pre-release-v` 前缀和 GitHub 预发布版。
-3. 查看 [Actions](https://github.com/SELFEMO/ClipAnchor/actions) 结果与 Tap 差异。工作流按事件的 Release ID 获取资产，将已上传的 ARM64 DMG 和 x64 DEB 的 GitHub SHA-256 摘要分别与清单中唯一对应条目比较。两个包都通过后，若有变更，只提交一次，仅涉及 `Casks/clipanchor.rb` 和 `Formula/clipanchor.rb`。
+3. Homebrew 分别处理 `ClipAnchor_macOS_arm64.dmg` 和 `ClipAnchor_Linux_x64.deb`。每个待更新包必须具有有效的 GitHub SHA-256 摘要。若存在 `SHA256SUMS`，每个待更新包必须有唯一且匹配的条目。缺包的平台保持原样，摘要无效或清单冲突时整次停止写入。 检查单次提交，变更范围限于 `Casks/clipanchor.rb` 和/或 `Formula/clipanchor.rb`。同步既有版本或后补平台时，在 [Actions → Publish ClipAnchor to Homebrew](https://github.com/SELFEMO/ClipAnchor/actions/workflows/homebrew.yml) 中选择 **Run workflow**，分支选 `main`，填写原标签（如 `release-v1.0.2`）。工作流使用当前脚本和原标签的 Cargo 版本。若已有清单，请先更新它。
 4. 在支持的平台上验收安装、升级、普通卸载和旧 Tap 切换，检查已有数据和自启动。首次验收前冻结主仓库根目录的旧配方。记录实际结果后再宣布可用。
 
 | 结果 | 维护者操作 |
 |---|---|
-| 缺少安装包、摘要或校验不符 | 核对本次资产和最终清单，解决差异后再重跑。两份配方不能单独推进。 |
+| 平台缺包或摘要异常 | 缺包的平台跳过。摘要异常时先核对资产再同步。各平台分别防止降级。 |
 | 版本较旧或内容相同 | 应无新增提交，数字版本较低的发布不能覆盖新版。 |
 | 同一标签下更换安装包 | 工作流停止。同号重建一次可用 `release-v1.0.1-rebuild`，Cargo 仍为 `1.0.1`。Cask 版本为 `1.0.1,1`，Formula 添加 `revision 1`。后续变更提升产品版本并重置修订号。 |
 | 推送被拒绝 | 检查令牌权限与分支规则。若其他项目已更新 Tap，基于最新分支重新执行。禁止强制推送。 |
