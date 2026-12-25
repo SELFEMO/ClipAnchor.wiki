@@ -12,7 +12,13 @@ Drag the pinned card by its body or resize it from its edge. Its controls let yo
 
 ### Find and reuse history
 
-Use **Clipboard** to search by a phrase from the summary. Narrow the list to Favorites, Text, Images or Files. Double-click to copy, edit a text record, select rows for deletion or use **Pin** on a row. Pinning from history opens the saved item directly, without a new clipboard event. If a file has moved, copy it again from its new location.
+**Clipboard** and **Favorites** are separate pages. Search the current page from the fixed top bar and filter by **All** (**All saved** in Favorites), **Text**, **Image** or **File**. Choose **Add text** on either page. Text added on the Favorites page is automatically favorited.
+
+1. On Windows or macOS, bring up the main window with the global shortcut (default `Ctrl+Shift+X`). On Clipboard or Favorites, the search box takes focus and selects your current query. Filters and checked records stay in place. Settings fields and open dialogs keep focus.
+2. Type a search term. With focus in the search box, press ↑ or ↓ to highlight a result and Enter to copy it. You can also double-click the record or use its copy button.
+3. With **Settings → Appearance → Main window after copying** set to **Smart** (default), a successful copy hides the window only if the global shortcut brought it up. A normal launch or opening from the Dock or tray keeps it open. Choose **Keep open** or **Always hide** to apply the same action to all three copy methods.
+
+You can edit a text record, check rows for deletion or use **Pin** on a row. Pinning from history opens the saved item directly, without a new clipboard event. If a file has moved, copy it again from its new location.
 
 An identical capture refreshes the existing record. If a matching card is already pinned, another popup may be suppressed. With history disabled, edits to a temporary clip stay temporary until you explicitly favorite it.
 
@@ -55,7 +61,13 @@ Launch at startup uses `--clipanchor-startup`. Sign-in leaves the window hidden 
 
 ### 查找与复用历史
 
-在**剪贴板**中输入摘要里的关键词，用收藏、文本、图片或文件分类缩小范围。双击记录可以复制，也可编辑文本、选中多条删除，或从某一行直接钉住。从历史钉住直接打开保存的内容，不会触发新的复制事件。原文件移动后，请从新位置重新复制。
+**剪贴板**和**收藏夹**是两个独立页面。用顶部固定搜索框搜索当前页，按**全部、文本、图片、文件**筛选。两页都可点击**新增文本**，在收藏夹中新增的文本会自动收藏。
+
+1. 在 Windows 或 macOS 上，用全局快捷键（默认 `Ctrl+Shift+X`）唤起主窗口。当前页为剪贴板或收藏夹时，搜索框会自动获得焦点并选中原有搜索词，筛选条件和已勾选的记录保持不变。设置输入框和已打开的对话框会保留焦点。
+2. 输入关键词。焦点在搜索框时，按 ↑ 或 ↓ 定位结果，按回车复制。也可双击记录或点击记录上的复制按钮。
+3. **设置 → 外观 → 复制后主窗口**默认选择**智能处理**。仅通过全局快捷键唤起主窗口并成功复制后，窗口才会收起。普通启动或从 Dock、托盘唤回时，窗口保持打开。选择**始终保持**或**始终收起**，可让三种复制方式执行同一操作。
+
+还可编辑文本、勾选多条记录删除，或直接钉住某条记录。从历史钉住直接打开保存的内容，不会触发新的复制事件。原文件移动后，请从新位置重新复制。
 
 再次捕获相同内容时会刷新已有记录。相同内容的卡片已置顶时，可能不会再弹出一张。历史记录服务关闭时，临时内容的编辑也只在当前卡片生效，主动收藏后才会保存。
 

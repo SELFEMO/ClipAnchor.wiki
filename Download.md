@@ -8,15 +8,17 @@ Choose an asset from [GitHub Releases](https://github.com/SELFEMO/ClipAnchor/rel
 
 ### Choose a package
 
-| System | Typical asset | Notes |
+The table shows what the **v2.0.1 source** can build. Choose a file that actually appears under the release you want. For example, [release-v1.0.2](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v1.0.2) includes both macOS DMGs and only x64 packages for Windows and Linux. Its Homebrew recipes cover Apple Silicon and Linux x64.
+
+| System | Architecture | Package to choose |
 |---|---|---|
-| Windows x64 | `ClipAnchor_Windows_x64.exe` | NSIS installer. MSI builds may exist for manual install. In-app update uses the EXE. |
-| macOS Apple Silicon | `ClipAnchor_macOS_arm64.dmg` | Not notarized. Intel Mac packages are not published. |
-| Linux x64 | `ClipAnchor_Linux_x64.deb` or `.rpm` | Needs WebKitGTK, GTK 3, and Ayatana AppIndicator, or equivalents. ARM64 packages are not published. |
+| Windows | `x64` and `arm64` by default, `x86` optional | For each architecture, choose the NSIS `ClipAnchor_Windows_<arch>.exe` or a manual installer ending in `_en-US.msi` or `_zh-CN.msi`. In-app updates require the EXE. |
+| macOS | Apple Silicon or Intel | Use `ClipAnchor_macOS_arm64.dmg` for Apple Silicon or `ClipAnchor_macOS_x64.dmg` for Intel. |
+| Linux | `x64` or `arm64` | Choose `ClipAnchor_Linux_<arch>.deb` or `ClipAnchor_Linux_<arch>.rpm` for your [distribution](#linux-system-packages). |
 
 ### macOS drag and drop
 
-1. Open the DMG. The standalone `ClipAnchor_macOS_arm64.app` is a separate local build output. You only need the DMG for these steps.
+1. Open the DMG for your Mac. The standalone `.app` is a separate local build output. You only need the DMG for these steps.
 2. Drag **ClipAnchor.app** on the left to **Applications** on the right. Wait for the copy to finish.
 3. Eject the volume. Start ClipAnchor from Applications. This build lacks Developer ID signing and notarization. If Gatekeeper intervenes, verify the source and follow [Apple’s instructions](https://support.apple.com/en-us/102445).
 
@@ -24,17 +26,26 @@ Choose an asset from [GitHub Releases](https://github.com/SELFEMO/ClipAnchor/rel
 
 ### Windows one-command install
 
-For a manual install, open the NSIS EXE or an available MSI and follow the prompts. For a silent install, review the [installer script](https://github.com/SELFEMO/ClipAnchor/blob/main/scripts/install-windows.ps1) and run the following from the repository root in Command Prompt. Change the destination as required.
+For a manual install, open the matching NSIS EXE or MSI and follow the prompts. For a silent **first install**, use the local `scripts\install-windows.ps1` from the **v2.0.1 source**. The script on `main` may differ. From the repository root in Command Prompt (`cmd.exe`), invoke the PowerShell script with your chosen destination.
 
 ```cmd
-powershell.exe -NoProfile -File scripts\install-windows.ps1 -Destination "D:\ClipAnchor" -Package "ClipAnchor_Windows_x64.exe"
+powershell.exe -NoProfile -File scripts\install-windows.ps1 -Destination "D:\ClipAnchor"
 ```
 
-The script accepts an EXE only. The default filename is `ClipAnchor_Windows_x64.exe`. It compares numeric versions across both `release-v` and `pre-release-v` tags. Failed lookups, a missing installer or manifest, or an ambiguous or mismatched SHA-256 entry stop installation. For a particular stable release, choose that asset manually.
+Omit `-Package` to select the EXE for the native Windows architecture from the highest stable `release-vX.Y.Z` version. If supplied, the filename must match exactly, including case, such as `-Package "ClipAnchor_Windows_arm64.exe"` on ARM64. The script stops if it cannot find a unique matching EXE or verify the download against the GitHub asset’s SHA-256 digest. It never switches architectures or selects an MSI.
+
+`-Destination` sets the installation folder only. The script does not create the `ClipAnchor.portable` marker. See [Data](Data#english) for portable layouts.
 
 ### Linux system packages
 
-Open the DEB on a Debian-family system or the RPM on an RPM-based system with the distribution’s package installer. Resolve the [runtime dependencies](Platforms#linux) before launching. Use a single installation channel to avoid opening an older copy.
+On the target GNU/Linux system, run `uname -m`. Choose **x64** for `x86_64` or **ARM64** for `aarch64`. Download the matching package if the release lists it. In the download directory, compare `sha256sum ./ClipAnchor_Linux_x64.deb` (substitute your filename) with the GitHub SHA-256 for that asset. Stop if the digest is missing or differs.
+
+| Package manager | Install on x64 | Install on ARM64 | Uninstall |
+|---|---|---|---|
+| APT | `sudo apt install ./ClipAnchor_Linux_x64.deb` | `sudo apt install ./ClipAnchor_Linux_arm64.deb` | `sudo apt remove clip-anchor` |
+| DNF | `sudo dnf install ./ClipAnchor_Linux_x64.rpm` | `sudo dnf install ./ClipAnchor_Linux_arm64.rpm` | `sudo dnf remove clip-anchor` |
+
+Both formats install `/usr/bin/clipanchor` under the package name `clip-anchor`. Keep the same format for upgrades and use one installation channel at a time. Quit and back up your data before upgrading or uninstalling. Install [GTK 3, WebKitGTK 4.1 and Ayatana AppIndicator](Platforms#linux) or your distribution’s equivalents before launching.
 
 ### Homebrew
 
@@ -42,9 +53,11 @@ Open the DEB on a Debian-family system or the RPM on an RPM-based system with th
 
 [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) distributes stable ClipAnchor releases. Review the [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) or [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb) before installing.
 
-| Task | macOS · Apple Silicon | Linux · x86_64 |
+The macOS Cask now requires both DMGs for a new release. If the live Cask lists only Apple Silicon, use the Intel DMG on an Intel Mac. The Linux Formula tracks x64 and ARM64 separately. Check the entry for your CPU because the available versions can differ.
+
+| Task | macOS · as listed in the Cask | Linux · as listed in the Formula |
 |---|---|---|
-| Install | `brew install --cask selfemo/tap/clipanchor` | `brew install selfemo/tap/clipanchor` |
+| Install | `brew install --cask selfemo/tap/clipanchor` | `brew install --formula selfemo/tap/clipanchor` |
 | Upgrade | `brew upgrade --cask selfemo/tap/clipanchor` | `brew upgrade --formula selfemo/tap/clipanchor` |
 | Uninstall | `brew uninstall --cask selfemo/tap/clipanchor` | `brew uninstall --formula selfemo/tap/clipanchor` |
 
@@ -83,15 +96,17 @@ If a package is unavailable, see [Development](Development#english) for prerequi
 
 ### 选择安装包
 
-| 系统 | 常见文件 | 说明 |
+下表列出 **v2.0.1 源码**能构建的包。下载时请以所选版本实际列出的文件为准。例如，[release-v1.0.2](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v1.0.2) 提供 macOS 双架构 DMG，Windows 和 Linux 仅有 x64 包。该版本的 Homebrew 配方支持 Apple Silicon 和 Linux x64。
+
+| 系统 | 架构 | 如何选择 |
 |---|---|---|
-| Windows x64 | `ClipAnchor_Windows_x64.exe` | NSIS 安装包。本地构建仍可能生成 MSI，供手动安装。应用内更新使用 EXE。 |
-| macOS Apple Silicon | `ClipAnchor_macOS_arm64.dmg` | 尚未公证。没有发布 Intel Mac 安装包。 |
-| Linux x64 | `ClipAnchor_Linux_x64.deb` 或 `.rpm` | 需要 WebKitGTK、GTK 3 和 Ayatana AppIndicator，或发行版里的等价库。没有发布 ARM64 包。 |
+| Windows | 默认 `x64` 和 `arm64`，可选 `x86` | 每种架构都可选择 NSIS 安装包 `ClipAnchor_Windows_<arch>.exe`，或手动安装以 `_en-US.msi`、`_zh-CN.msi` 结尾的英文、简中 MSI。应用内更新需要 EXE。 |
+| macOS | Apple Silicon 或 Intel | Apple Silicon 选 `ClipAnchor_macOS_arm64.dmg`，Intel 选 `ClipAnchor_macOS_x64.dmg`。 |
+| Linux | `x64` 或 `arm64` | 按[发行版](#linux-系统包)选择 `ClipAnchor_Linux_<arch>.deb` 或 `ClipAnchor_Linux_<arch>.rpm`。 |
 
 ### macOS 拖放安装
 
-1. 打开 DMG。本地构建还会生成独立的 `ClipAnchor_macOS_arm64.app`。按以下步骤安装只需 DMG。
+1. 打开适用于当前 Mac 的 DMG。本地构建还会生成独立的 `.app`，按以下步骤安装只需 DMG。
 2. 将左侧的 **ClipAnchor.app** 拖到右侧的 **Applications（应用程序）**，等待复制完成。
 3. 推出磁盘映像，从“应用程序”启动 ClipAnchor。当前构建未使用 Developer ID 签名，也未公证。如 Gatekeeper 拦截，请核实来源并查看 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。
 
@@ -99,17 +114,26 @@ If a package is unavailable, see [Development](Development#english) for prerequi
 
 ### Windows 一条命令安装
 
-手动安装可打开 NSIS EXE 或已有的 MSI，按提示操作。静默安装前请查看[安装脚本](https://github.com/SELFEMO/ClipAnchor/blob/main/scripts/install-windows.ps1)，在命令提示符中从仓库根目录执行下列命令，按需更换目标路径。
+手动安装可打开对应架构的 NSIS EXE 或 MSI，按提示操作。**首次静默安装**请使用 **v2.0.1 源码**中的本地脚本 `scripts\install-windows.ps1`，`main` 分支上的脚本可能不同。在命令提示符（`cmd.exe`）中从仓库根目录调用该 PowerShell 脚本，按需更换目标路径。
 
 ```cmd
-powershell.exe -NoProfile -File scripts\install-windows.ps1 -Destination "D:\ClipAnchor" -Package "ClipAnchor_Windows_x64.exe"
+powershell.exe -NoProfile -File scripts\install-windows.ps1 -Destination "D:\ClipAnchor"
 ```
 
-脚本仅接受 EXE，默认文件名为 `ClipAnchor_Windows_x64.exe`。它在 `release-v` 和 `pre-release-v` 两类标签中比较数字版本。查询失败、缺少安装包或清单、SHA-256 条目不唯一或校验不符时都会停止安装。如需指定正式版，请在发布页手动选择对应资产。
+省略 `-Package` 时，脚本会识别 Windows 原生架构，从版本号最高的 `release-vX.Y.Z` 正式版选择对应的 EXE。若显式指定，文件名和大小写必须完全匹配，例如 ARM64 系统使用 `-Package "ClipAnchor_Windows_arm64.exe"`。找不到唯一匹配的 EXE，或无法通过 GitHub 发布资产的 SHA-256 摘要校验时，脚本会停止，不会切换架构或改用 MSI。
+
+`-Destination` 只指定安装目录。脚本不会创建 `ClipAnchor.portable` 标记文件。便携版目录规则详见[数据管理](Data#简体中文)。
 
 ### Linux 系统包
 
-Debian 系发行版使用 DEB，采用 RPM 的发行版使用 RPM。用系统软件包安装器打开文件，启动前补齐[运行依赖](Platforms#linux-1)。请保持单一安装渠道，避免误开旧副本。
+在目标 GNU/Linux 系统执行 `uname -m`。`x86_64` 选 **x64**，`aarch64` 选 **ARM64**。在发布页确认有对应的包后再下载。在下载目录中执行 `sha256sum ./ClipAnchor_Linux_x64.deb`，将文件名换成实际下载的文件，核对 GitHub 上该资产的 SHA-256 摘要。若摘要缺失或不符，请停止安装。
+
+| 包管理器 | 安装 x64 版本 | 安装 ARM64 版本 | 卸载 |
+|---|---|---|---|
+| APT | `sudo apt install ./ClipAnchor_Linux_x64.deb` | `sudo apt install ./ClipAnchor_Linux_arm64.deb` | `sudo apt remove clip-anchor` |
+| DNF | `sudo dnf install ./ClipAnchor_Linux_x64.rpm` | `sudo dnf install ./ClipAnchor_Linux_arm64.rpm` | `sudo dnf remove clip-anchor` |
+
+两种格式的系统包名均为 `clip-anchor`，程序路径为 `/usr/bin/clipanchor`。升级时保持包格式一致，不要混用安装渠道。升级或卸载前请退出程序并备份数据。启动前请安装 [GTK 3、WebKitGTK 4.1 和 Ayatana AppIndicator](Platforms#linux-1) 或发行版中的等价库。
 
 ### Homebrew
 
@@ -117,9 +141,11 @@ Debian 系发行版使用 DEB，采用 RPM 的发行版使用 RPM。用系统软
 
 [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) 提供 ClipAnchor 正式版。安装前可查看对应的 [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) 或 [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb)。
 
-| 操作 | macOS · Apple Silicon | Linux · x86_64 |
+新版 macOS Cask 需等两种 DMG 齐备后才能更新。若线上 Cask 仍只列出 Apple Silicon，Intel Mac 请直接使用 x64 DMG。Linux Formula 按 x64 和 ARM64 独立维护，两个架构的可用版本可能不同，请查看对应 CPU 的条目。
+
+| 操作 | macOS · 以 Cask 所列架构为准 | Linux · 以 Formula 所列架构为准 |
 |---|---|---|
-| 安装 | `brew install --cask selfemo/tap/clipanchor` | `brew install selfemo/tap/clipanchor` |
+| 安装 | `brew install --cask selfemo/tap/clipanchor` | `brew install --formula selfemo/tap/clipanchor` |
 | 升级 | `brew upgrade --cask selfemo/tap/clipanchor` | `brew upgrade --formula selfemo/tap/clipanchor` |
 | 卸载 | `brew uninstall --cask selfemo/tap/clipanchor` | `brew uninstall --formula selfemo/tap/clipanchor` |
 

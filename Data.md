@@ -10,12 +10,15 @@ Open **Settings → Data management** and find the database path. The parent fol
 
 | Platform | Location | Why |
 |---|---|---|
-| Windows | `data\` beside the executable | Portable folders and the NSIS layout keep history next to the program. |
+| Windows v2.0.1, installed | `%LOCALAPPDATA%\ClipAnchor\data` | Used when there is no `ClipAnchor.portable` marker beside `clipanchor.exe`. A nearby `data\` folder alone does not enable portable mode. |
+| Windows v2.0.1, portable | `data\` beside `clipanchor.exe` | The empty marker file `ClipAnchor.portable` must be in the same folder as the executable. |
 | macOS | `~/Library/Application Support/ClipAnchor` | Replacing `ClipAnchor.app` must not delete the database. On first launch, an older `data` folder inside the bundle is copied here when Application Support does not already have settings or a database. |
 | Linux, writable install folder | `data/` beside the executable | Development checkouts and unpacked archives stay portable. |
 | Linux, system package | `$XDG_DATA_HOME/ClipAnchor/data`, or `~/.local/share/ClipAnchor/data` | `/usr/bin` is not writable. |
 | Linux, Homebrew | The directory in `CLIPANCHOR_DATA_DIR` | Defaults to `${XDG_DATA_HOME:-$HOME/.local/share}/ClipAnchor/data`. The launcher preserves an explicit value across upgrades. |
 | Linux, portable request | `data/` beside the executable | `--portable`, or `CLIPANCHOR_PORTABLE` set to `1`, `true`, or `yes`. If that folder cannot be written, startup fails with the real permission error instead of silently switching directories. |
+
+On Windows, v2.0.1 does not scan, migrate or delete old data directories. Before upgrading, check the database path in the old version, quit ClipAnchor and back up that entire directory.
 
 ### What is inside
 
@@ -53,13 +56,18 @@ Open **Settings → Data management** and find the database path. The parent fol
 
 ### Move and recover
 
-Keep the original backup until you have reopened a text clip, viewed an image and checked favorites and language packs. On Windows and portable Linux, move the application with its sibling data folder. For macOS, Linux packages and Homebrew, keep user data separate from the application. On another computer, check resource paths and re-enter credentials as needed.
+- **Windows installed** — With ClipAnchor closed, back up any existing destination data and restore the saved folder to `%LOCALAPPDATA%\ClipAnchor\data` for the destination user.
+- **Windows portable** — Back up and move the entire program folder. Keep `clipanchor.exe`, the empty `ClipAnchor.portable` file and `data\` together.
+- **Linux portable** — Move the application with its sibling data folder.
+- **macOS, Linux system packages and Homebrew** — Keep user data separate from the application.
+
+On another computer, check resource paths and re-enter credentials as needed. Keep the original backup until you have reopened a text clip, viewed an image and checked favorites and language packs.
 
 If `settings.json` cannot be read, capture starts paused with Light filtering. Preserve the original and check folder permissions. When saving over invalid JSON, ClipAnchor keeps a `settings-recovery-*.json` copy. Restore a known-good settings file while the app is closed, or review and save the settings again. Confirm privacy options before resuming.
 
 ### Windows WebView cache
 
-Before any WebView is created, ClipAnchor points the WebView2 user-data folder at `data/webview2/`. New Chromium cache files, including the `f_*` blocks, should appear there rather than under `AppData\Local\com.clipanchor.desktop\EBWebView`. Those `f_*` files are browser cache, not database shards. An older `EBWebView` directory is not deleted on upgrade. Keep the active profile separate from old cache files when reclaiming space.
+Before creating a WebView, ClipAnchor sets the WebView2 profile to the `webview2\` subfolder of the active data directory. Installed copies use `%LOCALAPPDATA%\ClipAnchor\data\webview2\`. Portable copies use `data\webview2\` beside the executable. The `f_*` files are Chromium cache blocks. Upgrading leaves the old `%LOCALAPPDATA%\com.clipanchor.desktop\EBWebView` folder in place. Check which profile is active before clearing old cache files.
 
 [Privacy](Privacy#english) · [Settings](Settings#english) · [FAQ](FAQ#english) · [Home](Home#english)
 
@@ -71,12 +79,15 @@ Before any WebView is created, ClipAnchor points the WebView2 user-data folder a
 
 | 平台 | 路径 | 说明 |
 |---|---|---|
-| Windows | 可执行文件旁的 `data\` | 便携版和 NSIS 布局都使用程序同级目录。 |
+| Windows v2.0.1 安装版 | `%LOCALAPPDATA%\ClipAnchor\data` | `clipanchor.exe` 同级没有 `ClipAnchor.portable` 标记文件时使用。仅有同级 `data\` 目录不会启用便携模式。 |
+| Windows v2.0.1 便携版 | `clipanchor.exe` 同级的 `data\` | 必须在可执行文件同级保留空文件 `ClipAnchor.portable`。 |
 | macOS | `~/Library/Application Support/ClipAnchor` | 当目标目录中没有设置和数据库时，程序可从旧应用包内部的 `data` 复制历史数据。 |
 | Linux 可写目录 | 可执行文件旁的 `data/` | 开发和解压版通常使用这个目录。 |
 | Linux 系统包 | `$XDG_DATA_HOME/ClipAnchor/data` 或 `~/.local/share/ClipAnchor/data` | 适用于程序同级目录不可写的情况。 |
 | Linux Homebrew | `CLIPANCHOR_DATA_DIR` | 默认为 `${XDG_DATA_HOME:-$HOME/.local/share}/ClipAnchor/data`，启动脚本保留显式指定的路径。 |
 | Linux 显式便携 | 可执行文件旁的 `data/` | `--portable` 或将 `CLIPANCHOR_PORTABLE` 设为 `1`、`true`、`yes` 时优先使用，目录不可写会报错。 |
+
+Windows v2.0.1 不会扫描、迁移或删除旧数据目录。升级前请先在旧版中查看数据库路径，退出程序后完整备份该数据库所在的目录。
 
 ### 目录内容
 
@@ -113,12 +124,17 @@ Before any WebView is created, ClipAnchor points the WebView2 user-data folder a
 
 ### 迁移与恢复
 
-迁移后请重新打开文字、查看图片、核对收藏和语言包，确认无误后再处理旧备份。Windows 和 Linux 便携版应连同程序一起迁移同级数据目录。macOS、Linux 系统包和 Homebrew 要单独保存用户数据。换机后请检查资源路径，必要时重新输入凭据。
+- **Windows 安装版** — 退出程序，先备份目标端已有数据，再将备份的数据目录恢复到目标用户的 `%LOCALAPPDATA%\ClipAnchor\data`。
+- **Windows 便携版** — 备份和移动整个程序目录，保留同级的 `clipanchor.exe`、空文件 `ClipAnchor.portable` 和 `data\` 目录。
+- **Linux 便携版** — 将程序和同级数据目录一起移动。
+- **macOS、Linux 系统包和 Homebrew** — 单独保存用户数据。
+
+换机后请检查资源路径，必要时重新输入凭据。重新打开文字、查看图片、核对收藏和语言包，确认无误后再处理旧备份。
 
 如果 `settings.json` 无法读取，程序会暂停捕获并开启轻量过滤。先保留原文件并检查目录权限。覆盖保存无效配置时，程序会留下 `settings-recovery-*.json` 副本。可在退出应用后恢复已知可用的配置，也可复核设置后重新保存。恢复监听前请确认隐私选项。
 
 ### Windows 的 WebView 缓存
 
-程序创建 WebView 前会将 WebView2 的用户数据目录设为 `data/webview2/`。`f_*` 文件属于浏览器缓存。升级后旧的 `AppData\Local\com.clipanchor.desktop\EBWebView` 可能仍在，清理空间时请区分旧缓存和当前使用的配置目录。
+程序创建 WebView 前会将 WebView2 的用户数据目录设为当前数据目录下的 `webview2\`。安装版使用 `%LOCALAPPDATA%\ClipAnchor\data\webview2\`，便携版使用可执行文件同级的 `data\webview2\`。`f_*` 文件属于 Chromium 缓存。升级不会删除旧的 `%LOCALAPPDATA%\com.clipanchor.desktop\EBWebView` 目录，清理旧缓存前请先核对当前使用的配置目录。
 
 [隐私保护](Privacy#简体中文) · [设置详解](Settings#简体中文) · [常见问题](FAQ#简体中文) · [首页](Home#简体中文)

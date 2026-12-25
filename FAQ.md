@@ -59,9 +59,10 @@ Start with the symptom. If it persists, include the platform, version, steps and
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| **No package matches my device** | The release may not include the required architecture or format. | Compare the version in Settings with the release assets. The CLI also accepts `--version` and `-V`. [Download](Download#english) |
-| **Automatic installation stops** | The manifest or package digest may be missing or inconsistent. | Review the release and logs. Do not install a file with a mismatched hash. [Updates](Updates#english) |
-| **Homebrew shows a different version** | The tap tracks stable releases and can publish same-version rebuilds. | Check the source tap and its publication status. Follow the platform upgrade or migration steps for that tap. [Download](Download#english) |
+| **No matching update package** | The stable release may lack the running app’s architecture or package format. Windows requires the NSIS EXE. Linux also checks package ownership. | Check the version in Settings or with `--version` or `-V`. Compare the [release assets](Download#english) with your installation. Wait for a matching package or build from source. The updater will not switch architectures or formats. |
+| **Update verification fails** | The GitHub asset’s SHA-256 digest may be missing, malformed or different from the downloaded file’s hash. | Stop installation. Check the exact release asset and logs. If verification still fails, report the version and filename. [Updates](Updates#english) |
+| **Version 1.0.2 cannot upgrade automatically** | This client requires a separate checksum file. | For the first release without that file, install the matching package manually or upgrade a Homebrew copy through Homebrew. The v2.0.1 updater uses GitHub asset digests directly. [Updates](Updates#english) |
+| **Homebrew shows a different version** | The Tap tracks stable releases. A new Cask requires both DMGs. The Linux Formula can list different versions for x64 and ARM64. | Check the [live recipe](Download#homebrew) for your CPU and Tap. Publishers must release changed binaries under a new version. Sync rejects a changed digest for the same published tag. |
 
 [Workflow](Workflow#english) · [Settings](Settings#english) · [Data](Data#english) · [Home](Home#english)
 
@@ -122,8 +123,9 @@ Start with the symptom. If it persists, include the platform, version, steps and
 
 | 现象 | 可能原因 | 如何处理 |
 |---|---|---|
-| **没有适用安装包** | 发布可能缺少当前架构或格式。 | 对照设置里的版本和发布资产，命令行也可用 `--version` 或 `-V` 查询。 [下载与安装](Download#简体中文) |
-| **自动安装停止** | 可能缺少清单或软件包摘要不一致。 | 检查发布页和日志。不要安装哈希不符的文件。 [软件更新](Updates#简体中文) |
-| **Homebrew 显示的版本不同** | 统一 Tap 跟踪正式版，支持同号重建。 | 核对来源 Tap 和发布状态，按对应平台说明升级或切换。 [下载与安装](Download#简体中文) |
+| **没有匹配的更新包** | 正式版可能缺少与运行程序架构或包格式匹配的文件。Windows 需要 NSIS EXE，Linux 还会检查系统包归属。 | 在设置中或用 `--version`、`-V` 查看版本，对照[可下载的包](Download#简体中文)。请等待匹配的包或从源码构建，更新器不会切换架构或包格式。 |
+| **自动更新校验失败** | GitHub 发布资产的 SHA-256 摘要可能缺失、格式错误或与下载文件的哈希不符。 | 停止安装，核对该版本对应的文件和日志。若仍无法通过校验，请反馈版本号和文件名。[软件更新](Updates#简体中文) |
+| **1.0.2 无法自动升级** | 旧版客户端依赖独立的校验文件。 | 首次升级到不带该文件的版本时，请手动安装匹配的包，Homebrew 用户通过原渠道升级。v2.0.1 更新器直接使用 GitHub 资产摘要。[软件更新](Updates#简体中文) |
+| **Homebrew 显示的版本不同** | Tap 跟踪正式版。新版 Cask 需要两种 DMG 齐备，Linux Formula 中 x64 和 ARM64 的版本可能不同。 | 核对来源 Tap 和对应架构的[线上配方](Download#homebrew-1)。禁止同号重建并替换已发布的包，修复须发布新版本。同一标签下已记录的摘要若发生变化，同步会被拒绝。 |
 
 [首次使用](Workflow#简体中文) · [设置详解](Settings#简体中文) · [数据管理](Data#简体中文) · [首页](Home#简体中文)

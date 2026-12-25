@@ -4,7 +4,7 @@
 
 ## English
 
-Open **Settings** in the main window. These are the defaults for a new 1.0.1 profile. Existing settings and the operating system’s login preferences can change what you see.
+Open **Settings** in the main window. The defaults below apply to a new **v2.0.1** profile. Existing settings and the operating system’s login preferences can change what you see.
 
 ### Basic and privacy
 
@@ -15,7 +15,7 @@ Open **Settings** in the main window. These are the defaults for a new 1.0.1 pro
 | Auto-hide popup actions | On | Hover to reveal the controls. |
 | Launch at startup | Off | Open in Lite mode at sign-in. |
 | Pause clipboard listening | Off | Pause both services without changing their switches. |
-| Sensitive filter | Off | Choose **Light** for local checks of text and filenames. |
+| Sensitive filter | Off | **Light** checks copied text and file paths locally, including directory names. It does not read text in images. |
 | Capture types | Text, Images and Files on | Disable a type to exclude it from both services. |
 
 If settings cannot be read, ClipAnchor pauses capture for recovery. Review [the recovery steps](Data#english) before resuming.
@@ -28,9 +28,17 @@ If settings cannot be read, ClipAnchor pauses capture for recovery. Review [the 
 | Translation service | UAPI, no saved key | For online generation choose UAPI or MyMemory. A key can be entered for UAPI. |
 | Theme | System | Switch the main window and cards to light or dark. |
 | Animation | Elegant | Choose Performance for simpler animation. |
+| Dock icon (macOS) | Always show | **Hide when the main window closes** keeps the icon when you minimize. **Always hide** also hides the app menu. |
+| Main window after copying | Smart | After a successful copy, **Smart** hides the window only if you opened it with the global shortcut. A normal launch or opening from the Dock or tray keeps it open. Choose **Keep open** or **Always hide** to apply the same behavior every time. |
 | UI and popup scale | 100% each | Adjust independently from 50% to 200% in 5% steps. Reset either to 100%. |
 | Auto-destroy delay | 3 seconds | Choose 2–60 seconds. Pin a card to keep it visible. |
-| Lite mode delay | 5 minutes | Choose 1–180 minutes of idle time. Enabled services can keep working in the background. |
+| Enter Lite automatically | Off | Under **Sizing and timing**, set how long the main window must stay out of focus. The default is 5 minutes, adjustable from 1 to 180 minutes. |
+
+Refocusing or closing the main window cancels the timer. ClipAnchor will not enter Lite automatically while you are editing text or have unsaved settings. Enabled services keep running in Lite. **Launch at startup** works independently and enters Lite immediately at sign-in, even with the timer disabled.
+
+On macOS, Lite temporarily hides the Dock icon. Reopening the main window restores your **Dock icon** preference. When the icon is hidden, use the menu bar icon or global shortcut to reopen the window.
+
+**Main window after copying** applies when you press Enter on a search result, double-click a record or use its copy button. Both window controls are under **Appearance**.
 
 ### Shortcuts and popup position
 
@@ -54,7 +62,7 @@ On Windows and macOS, focus a shortcut field and press a combination. Resolve an
 
 ## 简体中文
 
-在主窗口打开**设置**。以下是 1.0.1 新建配置时的默认值。已有配置和系统登录项状态会影响实际显示。
+在主窗口打开**设置**。以下默认值适用于 **v2.0.1** 新建配置。已有配置和系统登录项状态会影响实际显示。
 
 ### 基础设置与隐私
 
@@ -65,7 +73,7 @@ On Windows and macOS, focus a shortcut field and press a combination. Resolve an
 | 弹窗按钮自动隐藏 | 开启 | 鼠标移入卡片时显示操作按钮。 |
 | 开机自启动 | 关闭 | 开启后登录时进入轻量模式。 |
 | 暂停剪贴板监听 | 关闭 | 同时暂停两项服务，保留原有开关状态。 |
-| 敏感过滤 | 关闭 | 选择**轻量**后，在本地检查文本和文件名。 |
+| 敏感过滤 | 关闭 | 选择**轻量**后，在本地检查复制的文本和文件路径（含目录名），不识别图片中的文字。 |
 | 捕获类型 | 文本、图片、文件均开启 | 关闭某一类型后，两项服务都会跳过这类内容。 |
 
 设置文件无法读取时，程序会暂停捕获。恢复监听前请先查看[设置恢复步骤](Data#简体中文)。
@@ -78,9 +86,17 @@ On Windows and macOS, focus a shortcut field and press a combination. Resolve an
 | 翻译服务 | UAPI，未保存密钥 | 在线生成可选 UAPI 或 MyMemory。UAPI 支持填写密钥。 |
 | 主题 | 跟随系统 | 可把主窗口和弹窗切换为浅色或深色。 |
 | 动画模式 | 优美模式 | 想简化动画时选择性能模式。 |
+| Dock 图标（仅 macOS） | 始终显示 | 选择**关闭主窗口后隐藏**时，最小化仍会保留图标。选择**始终隐藏**还会隐藏应用菜单。 |
+| 复制后主窗口 | 智能处理 | **智能处理**仅在通过全局快捷键唤起主窗口并成功复制后收起窗口。普通启动或从 Dock、托盘唤回时保持打开。也可选择**始终保持**或**始终收起**，让每次成功复制后的行为一致。 |
 | 界面与弹窗缩放 | 各 100% | 两者可分别在 50% 到 200% 之间按 5% 调整，均可重置到 100%。 |
 | 弹窗自动销毁延时 | 3 秒 | 范围为 2–60 秒。钉住后卡片会持续显示。 |
-| 轻量模式延时 | 5 分钟 | 可选 1–180 分钟的空闲时间，已开启的服务仍可在后台工作。 |
+| 自动进入 Lite | 关闭 | 在**尺寸与时间**中设置主窗口连续失去焦点多久后进入轻量模式。默认 5 分钟，可调范围为 1–180 分钟。 |
+
+主窗口重新获得焦点或关闭时会取消计时。编辑文本或有未保存的设置时，不会自动进入 Lite。进入后，已开启的服务继续在后台运行。**开机自启动**独立生效，即使关闭了自动计时，开启自启动后登录系统也会直接进入 Lite。
+
+在 macOS 上，进入 Lite 会暂时隐藏 Dock 图标。重新打开主窗口后，会恢复之前的 **Dock 图标**设置。图标隐藏时，可通过菜单栏图标或全局快捷键唤回主窗口。
+
+在搜索结果上按回车、双击记录或点击记录的复制按钮，都受**复制后主窗口**设置控制。两项窗口设置都在**外观**中。
 
 ### 快捷键与弹窗位置
 

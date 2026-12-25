@@ -15,7 +15,7 @@ ClipAnchor processes clipboard content locally. In **Settings → Privacy**, tur
 | Off (default) | Enabled capture types can reach both services. |
 | Light | Skip likely secrets before creating cards or saving records. Existing history stays intact. |
 
-Light checks text and filenames for private keys, explicit credential assignments, tokens, passwords, card or phone numbers, Chinese identity numbers and verification codes. Long text uses narrower checks to avoid rejecting entire articles or logs. The rules can miss secrets or flag innocent text. Images receive no text recognition. Disable image capture or pause for sensitive screenshots. A legacy `smart` setting maps to Light.
+Light checks copied text and file paths, including directory names, for private keys, explicit credential assignments, tokens, passwords, card or phone numbers, Chinese identity numbers and verification codes. Long text uses narrower checks to avoid rejecting entire articles or logs. The rules can miss secrets or flag innocent text. Images receive no text recognition. Disable image capture or pause for sensitive screenshots. A legacy `smart` setting maps to Light.
 
 ### Network use and credentials
 
@@ -50,7 +50,7 @@ ClipAnchor 在本机处理剪贴板内容。复制密码或私人截图前，请
 | 关闭（默认） | 已允许的内容类型可以进入已开启的两项服务。 |
 | 轻量 | 在创建卡片或写入历史前跳过疑似机密，不改写已有历史。 |
 
-轻量模式检查文本和文件名，识别私钥、明确的凭据赋值、令牌、密码、卡号、电话号码、中国居民身份证号和验证码等。长文本采用更窄的判断条件，减少对整篇文章或日志的误判。规则可能漏判或误判。图片不会进行文字识别，处理敏感截图时请关闭图片捕获或暂停监听。旧配置的 `smart` 会转为轻量模式。
+轻量过滤检查复制的文本和文件路径（含目录名），识别私钥、明确的凭据赋值、令牌、密码、卡号、电话号码、中国居民身份证号和验证码等。长文本采用更窄的判断条件，减少对整篇文章或日志的误判。规则可能漏判或误判。图片不会进行文字识别，处理敏感截图时请关闭图片捕获或暂停监听。旧配置的 `smart` 会转为轻量过滤。
 
 ### 联网与凭据
 

@@ -25,14 +25,21 @@
 
 ### What was checked
 
-This handbook describes **1.0.1**. Check [Releases](https://github.com/SELFEMO/ClipAnchor/releases) for the actual downloadable packages.
+This handbook describes **v2.0.1**. The latest stable release at the time of writing is [release-v1.0.2](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v1.0.2). Check [Releases](https://github.com/SELFEMO/ClipAnchor/releases) for available downloads. A successful local build alone does not verify installation, launch or upgrade.
 
-| Target | Evidence |
+| Target | Current build and runtime evidence |
 |---|---|
-| macOS Apple Silicon | The local 1.0.1 app and DMG were built. Both app versions, icons, the Finder layout, Applications link and DMG checksum were checked. Installation and launch were outside this check. |
-| Windows x64 · Ubuntu x64 | Prior versions passed desktop smoke checks. The 1.0.1 packages have not been verified here. |
-| Windows ARM64 · Intel Mac · Linux ARM64 | Real-device validation is pending. A build command alone does not establish package availability. |
-| [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) | The [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) and [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb) both list ClipAnchor 1.0.2. Installation, upgrade and migration remain unverified here. |
+| Windows x64 and ARM64 | `desktop:build:windows:all` succeeded and produced six installers in total. |
+| Linux x64 and ARM64 | `desktop:build:linux:all` succeeded and produced four packages in total, one DEB and one RPM per architecture. |
+| macOS ARM64 and x64 | Local app bundles and DMGs exist for both architectures. Only Apple Silicon has a recorded run. Testing on an Intel Mac is pending. |
+
+**Earlier checks**
+
+- Earlier builds produced Windows x86 installers and Linux portable directories for x64 and ARM64. These passed offline checks. This round did not cover them.
+- Earlier versions passed desktop smoke checks on Windows x64 and Ubuntu x64. Those checks did not cover the 1.0.1 packages.
+- On Apple Silicon, the local 1.0.1 app and DMG were built. Checks covered both copies of the app, their versions and icons, the Finder layout, the Applications link and the DMG checksum. Installation and launch were outside that check.
+
+The [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) lists v1.0.2 for Apple Silicon and Linux x64. Check the current [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) or [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb) for supported versions and architectures. Installation, upgrade and migration through the Tap remain unverified here.
 
 [Workflow](Workflow#english) · [FAQ](FAQ#english) · [Home](Home#english)
 
@@ -55,13 +62,20 @@ This handbook describes **1.0.1**. Check [Releases](https://github.com/SELFEMO/C
 
 ### 验证范围
 
-本手册对应 **1.0.1**。可下载的实际安装包以 [Releases](https://github.com/SELFEMO/ClipAnchor/releases) 为准。
+本手册对应 **v2.0.1**。撰写时最新正式版为 [release-v1.0.2](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v1.0.2)，可下载的安装包以 [Releases](https://github.com/SELFEMO/ClipAnchor/releases) 为准。本地构建通过不能证明安装、启动或升级已通过验证。
 
-| 平台或渠道 | 已有证据 |
+| 平台 | 本轮构建与已有运行记录 |
 |---|---|
-| macOS Apple Silicon | 已在本机构建 1.0.1 独立应用和 DMG，核对两份应用的版本、图标、Finder 布局、应用程序快捷入口和 DMG 校验值。本次未安装或启动应用。 |
-| Windows x64、Ubuntu x64 | 历史版本通过桌面冒烟检查，本次未验证这些平台的 1.0.1 安装包。 |
-| Windows ARM64、Intel Mac、Linux ARM64 | 仍待真机验证。构建脚本中列出的目标不代表已有可用安装包。 |
-| [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) | [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) 和 [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb) 均已发布 ClipAnchor 1.0.2 配方。本次未验证安装、升级和迁移。 |
+| Windows x64 和 ARM64 | `desktop:build:windows:all` 构建通过，共生成 6 个安装包。 |
+| Linux x64 和 ARM64 | `desktop:build:linux:all` 构建通过，每种架构各生成 1 个 DEB 和 1 个 RPM，共 4 个包。 |
+| macOS ARM64 和 x64 | 两种架构均有本地 APP 和 DMG 产物。仅 Apple Silicon 有运行记录，Intel Mac 仍待真机验证。 |
+
+**历史验证记录**
+
+- Windows x86 安装包和 Linux x64、ARM64 便携目录此前已完成构建和离线检查，本轮未覆盖。
+- Windows x64 和 Ubuntu x64 上的历史版本通过了桌面冒烟检查，当时未验证这两个平台的 1.0.1 安装包。
+- macOS Apple Silicon 曾在本机构建 1.0.1 独立应用和 DMG，核对了两份应用的版本、图标、Finder 布局、应用程序快捷入口和 DMG 校验值。该次检查未安装或启动应用。
+
+[SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) 已提供 Apple Silicon 和 Linux x64 的 v1.0.2 配方。当前可用版本和架构请查看 [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) 或 [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb)。本次未验证通过 Tap 安装、升级和迁移。
 
 [首次使用](Workflow#简体中文) · [常见问题](FAQ#简体中文) · [首页](Home#简体中文)

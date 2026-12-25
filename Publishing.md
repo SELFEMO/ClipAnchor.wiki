@@ -7,43 +7,63 @@ flowchart TD
     A["Cargo.toml · product version"] --> B["Sync npm · 同步版本"]
     B --> C["Tauri desktop builds · 分平台构建"]
     C --> D["release/ · 汇总安装包"]
-    D --> E["Upload installers · 上传安装包"]
+    D --> E["Upload and verify assets · 上传并核对安装包"]
     E --> F["GitHub Release · published"]
     F --> G{"Stable tag? · 正式标签？"}
-    G -->|Yes| H["Check version and digests · 核对版本与摘要"]
-    H -->|Passed| I["Cask + Formula · 一次提交"]
+    G -->|Yes| H{"Version and assets valid? · 版本与资产有效？"}
+    H -->|Yes| K["Cask · Both DMGs required · 两份 DMG 齐备"]
+    H -->|Yes| L["Formula · Pin each DEB separately · 分架构固定 DEB"]
+    K --> I["One commit if changed · 有变更时一次提交"]
+    L --> I
+    H -->|No| M["Stop all writes · 终止整次写入"]
     G -->|No| J["Skip tap · 跳过分发"]
 ```
 
 ## English
 
 > [!NOTE]
-> This checklist uses `release-v1.0.1` as an example. Packaging is local. Publishing a release on GitHub is a separate step. For installation see [Download](Download#english).
+> This checklist uses `release-vX.Y.Z` for a stable release. Packaging is local. Publishing a release on GitHub is a separate step. For installation see [Download](Download#english).
 
 ### 1. Set the version
 
-Use `src-tauri/Cargo.toml` → `[package].version` as the product version. For `1.0.1`, keep the ClipAnchor package entry in `src-tauri/Cargo.lock` aligned and run `npm run version:sync` to sync both npm files. Tauri inherits Cargo’s version. Keep the tag prefix and rebuild suffix out of the product version.
+Set `[package].version` in `src-tauri/Cargo.toml` to `X.Y.Z` using three decimal numbers without leading zeros. Match the ClipAnchor entry in `src-tauri/Cargo.lock` and run `npm run version:sync` to sync both npm files. Tauri inherits Cargo’s version.
 
 ### 2. Build on the corresponding hosts
 
-Use the same source commit on every host. Check [prerequisites](Development#english) first. The standard clean build from the repository root removes dependencies and Rust build outputs, preserves lockfiles and leaves the existing `release/` directory in place.
+Use the same commit on every host. Prepare the [build environment](Development#english) first. These commands describe the source tree’s capabilities. Check [GitHub Releases](https://github.com/SELFEMO/ClipAnchor/releases) for actual assets. A build script alone does not establish hardware verification.
 
-```bash
-npm run clean; npm install --registry=https://registry.npmmirror.com; npm run desktop:build
+From the repository root, run these commands one line at a time (use `cmd.exe` on Windows). The last line builds only for the host. Cleaning removes dependencies and Rust outputs, preserving lockfiles and the existing `release/` directory.
+
+```text
+npm run clean
+npm install --registry=https://registry.npmmirror.com
+npm run desktop:build
 ```
 
-For a specific target, use the matching desktop script as the final build step after cleaning and installing dependencies. A script’s presence does not establish hardware verification.
+For explicit targets, replace **only the last line**. Each `:all` script builds and collects the first architecture before starting the second and stops on failure. Clean and install once per batch.
 
-| Target | Script | Collected artifacts |
-|---|---|---|
-| Windows x64 | `npm run desktop:build:windows-x64` | `ClipAnchor_Windows_x64.exe` (NSIS) and optional MSI files with locale suffixes |
-| Apple Silicon | `npm run desktop:build:macos-arm64` | `ClipAnchor_macOS_arm64.app` and `ClipAnchor_macOS_arm64.dmg` |
-| Intel Mac | `npm run desktop:build:macos-x64` | `ClipAnchor_macOS_x64.app` and `ClipAnchor_macOS_x64.dmg` if built |
-| Linux x86_64 | `npm run desktop:build:linux-x64` | `ClipAnchor_Linux_x64.deb` and `ClipAnchor_Linux_x64.rpm` |
+| Host | x64 | ARM64 | Both in order |
+|---|---|---|---|
+| Windows | `npm run desktop:build:windows-x64` | `npm run desktop:build:windows-arm64` | `npm run desktop:build:windows:all` (x64 → ARM64) |
+| macOS | `npm run desktop:build:macos-x64` | `npm run desktop:build:macos-arm64` | `npm run desktop:build:macos:all` (ARM64 → x64) |
+| Linux | `npm run desktop:build:linux-x64` | `npm run desktop:build:linux-arm64` | `npm run desktop:build:linux:all` (x64 → ARM64) |
 
-To build both Mac targets, install them once with `rustup target add aarch64-apple-darwin x86_64-apple-darwin`. Use `npm run desktop:build:macos:all` as the final step of the clean build above. It builds and collects ARM64 first, then x64 only if ARM64 succeeds. There is no intermediate clean. Expect both APP/DMG pairs listed above in `release/`. The Homebrew cask still uses only the ARM64 DMG.
+Tauri writes bundles under `src-tauri/target/release/bundle/` for the host or `src-tauri/target/<target-triple>/release/bundle/` for explicit targets. The collector puts the following files in `release/`. Replace `<arch>` with the lowercase architecture name.
 
-Tauri writes bundles under `src-tauri/target/release/bundle/` or `src-tauri/target/<target-triple>/release/bundle/` for a named target. The collector names the standalone app by architecture. Distribute the DMG with **ClipAnchor.app** inside and keep the regular Windows in-app update asset as the NSIS EXE.
+- **Windows** produces three installers per architecture, `ClipAnchor_Windows_<arch>.exe` (NSIS), `ClipAnchor_Windows_<arch>_en-US.msi` and `ClipAnchor_Windows_<arch>_zh-CN.msi`. The dual build gives six files for `x64` and `arm64`. To include `x86`, append `npm run desktop:build:windows-x86` as a separate step for nine files in total.
+- **macOS** requires `rustup target add aarch64-apple-darwin x86_64-apple-darwin` for both architectures. Expect `ClipAnchor_macOS_<arch>.app` and `ClipAnchor_macOS_<arch>.dmg` for each of `arm64` and `x64`. Distribute the DMG with **ClipAnchor.app** inside.
+- **Linux** produces `ClipAnchor_Linux_<arch>.deb` and `ClipAnchor_Linux_<arch>.rpm` for each requested architecture (`x64`, `arm64`), four packages for both. For a dual build on Ubuntu amd64, first run `rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu` and `bash scripts/prepare-linux-arm64.sh` to prepare the GNU targets and ARM64 cross toolchain.
+
+#### Portable directories
+
+After a regular host build, run `node scripts/package-portable.mjs` to create `portable/ClipAnchor/`. Windows packaging requires that host build. Keep `ClipAnchor.portable` beside `clipanchor.exe`. Use a fresh output directory to keep existing data intact.
+
+After an explicit Linux target build, run the matching line below before cleaning. The default outputs are `release/portable/ClipAnchor_Linux_x64/` and `release/portable/ClipAnchor_Linux_arm64/` respectively.
+
+```bash
+node scripts/package-portable.mjs --target x86_64-unknown-linux-gnu
+node scripts/package-portable.mjs --target aarch64-unknown-linux-gnu
+```
 
 ### 3. Check the artwork and DMG
 
@@ -51,28 +71,30 @@ Tauri writes bundles under `src-tauri/target/release/bundle/` or `src-tauri/targ
 - Edit `design/dmg-background.svg` and export `dmg-background-4k.png` at 4096 × 2560 with 460.8 DPI. Copy it to `src-tauri/macos/dmg-background.png`. Keep the 640 × 400 point window and icon centers (158, 125) and (482, 125) in `tauri.macos.conf.json` aligned with the arrow.
 - Build in a logged-in Finder session. Allow Finder automation when prompted. Open the image, verify both versions, the icon, the link to `/Applications` and both instruction lines with the path bar visible. Eject the image. Developer ID signing and notarization are not configured.
 
-### 4. Optional for Homebrew · Required for in-app installation and the Windows script
+### 4. Verify the release assets
 
-Homebrew skips this step. Builds leave any old checksum file untouched. The manual command hashes all installers in `release/`. Collect only the current release’s EXE, MSI, DMG, DEB and RPM files there, separating unrelated or older files first. Regenerate the manifest from the root after aggregation.
+1. Select only installers collected for this release. The `release/` directory can contain older files. Keep the SHA-256 printed for each Windows and Linux package in this build’s collection log.
+2. Upload the selected installers to **one GitHub release draft**. Exclude unpacked `.app` directories, user data and old files. The current workflow requires no separate checksum manifest.
+3. **In the draft**, check that each expected filename occurs once and its `state` is `uploaded`. The GitHub `digest` must be `sha256:` followed by 64 hexadecimal digits. Compare the hash with the local installer and the current Windows or Linux collection log where applicable. Resolve discrepancies before publishing.
+4. **After publishing**, check that each asset’s final `browser_download_url` exactly matches `https://github.com/SELFEMO/ClipAnchor/releases/download/<tag>/<filename>` using the published stable tag and filename.
 
-```bash
-node --input-type=module -e "import { writeChecksumManifest } from './scripts/release-checksums.mjs'; writeChecksumManifest('release')"
-```
-
-An unpacked `.app`, a portable archive and screenshots are outside the manifest. Check that each installer has one matching entry. For in-app automatic installation and the Windows installer script, upload those exact files and the final `SHA256SUMS` to **one draft** before publishing. Never substitute a per-host manifest or hashes from an earlier release.
+Mention in the release notes that ClipAnchor 1.0.2 still expects `SHA256SUMS`. For the first upgrade to a release without that manifest, users should install manually or upgrade through Homebrew if they installed with it. See [Updates](Updates#english).
 
 ### 5. Publish and check the tap
 
 1. In [ClipAnchor’s Actions secrets](https://github.com/SELFEMO/ClipAnchor/settings/secrets/actions) set `HOMEBREW_TAP_TOKEN` separately. Use a fine-grained PAT limited to [SELFEMO/homebrew-tap](https://github.com/SELFEMO/homebrew-tap) with **Contents → Read and write**. The owner needs permission to push to the default branch. Keep the value out of documentation, commands and logs.
-2. Tag the commit containing the [workflow](https://github.com/SELFEMO/ClipAnchor/blob/main/.github/workflows/homebrew.yml) and [templates](https://github.com/SELFEMO/ClipAnchor/tree/main/.github/homebrew). Use `release-v1.0.1` for Cargo `1.0.1` and leave **Set as a pre-release** off. The `published` event triggers the workflow. Tags starting with `pre-release-v` and GitHub prereleases are skipped.
-3. Homebrew handles `ClipAnchor_macOS_arm64.dmg` and `ClipAnchor_Linux_x64.deb` independently. Each uploaded package needs a valid GitHub SHA-256 digest. Homebrew ignores `SHA256SUMS`. Missing platforms stay untouched. An invalid digest stops the entire write. Check the single commit for changed recipes in `Casks/clipanchor.rb` and/or `Formula/clipanchor.rb`. To sync an existing release or add a platform later, open [Actions → Publish ClipAnchor to Homebrew](https://github.com/SELFEMO/ClipAnchor/actions/workflows/homebrew.yml) → **Run workflow**, select `main` and enter the original tag (e.g. `release-v1.0.2`). This uses the current workflow and the tagged Cargo version.
+2. Tag the commit containing the [workflow](https://github.com/SELFEMO/ClipAnchor/blob/main/.github/workflows/homebrew.yml) and [templates](https://github.com/SELFEMO/ClipAnchor/tree/main/.github/homebrew). Use exactly `release-vX.Y.Z` for Cargo `X.Y.Z` and leave **Set as a pre-release** off. The `published` event triggers the workflow. Tags starting with `pre-release-v` and GitHub prereleases are skipped.
+3. Check the tap commit against the rules below. The current workflow can update both recipes in a single commit. For an existing release, check the actual assets and tap recipes to see which architectures are available.
+   - **macOS Cask** (`Casks/clipanchor.rb`) updates only when both `ClipAnchor_macOS_arm64.dmg` and `ClipAnchor_macOS_x64.dmg` are uploaded for the same version. Each has its own SHA-256. If either is missing or still uploading, the cask stays unchanged.
+   - **Linux Formula** (`Formula/clipanchor.rb`) pins the version, URL and SHA-256 independently for `ClipAnchor_Linux_x64.deb` and `ClipAnchor_Linux_arm64.deb`. A missing or unfinished upload keeps that architecture’s previous record. Without a previous record, that architecture remains unavailable.
+   - **Manual sync** for a published release or a newly added architecture uses [Actions → Publish ClipAnchor to Homebrew](https://github.com/SELFEMO/ClipAnchor/actions/workflows/homebrew.yml) → **Run workflow**. Select `main` and enter the original tag. This uses the current workflow and the tagged Cargo version.
 4. Verify installation, upgrade, normal uninstall and old-tap migration on the supported systems. Check existing records and launch at login. Keep the old root recipes frozen until first acceptance. Record actual results before announcing availability.
 
 | Outcome | Maintainer action |
 |---|---|
-| Platform missing or invalid digest | Skip absent platforms. If a digest fails, correct the discrepancy before syncing. Downgrade protection applies per platform. |
-| Older version or unchanged rerun | Expect no new commit. A lower numeric version cannot replace a higher one. |
-| Same tag, changed package | Publication stops. Use `release-v1.0.1-rebuild` for one rebuild with Cargo still at `1.0.1`. The cask becomes `1.0.1,1` and the formula adds `revision 1`. Bump the product version for the next change to reset the revision. |
+| Duplicate expected asset name, or an uploaded asset with an incorrect URL or missing or malformed digest | The entire tap write stops. Resolve the discrepancy before syncing. |
+| Older version or unchanged rerun | Sync skips downgrades for the cask and each Linux architecture independently. Identical recipes produce no commit. |
+| A published package needs a fix | Keep the existing tag and its assets intact. Bump the patch version, rebuild and publish under a new `release-vX.Y.Z` tag. The tap rejects a changed digest for a package already pinned at that version. |
 | Push rejected | Check token permissions and branch rules. If another project advanced the tap, rerun against the current branch. Never force-push. |
 
 [Development](Development#english) · [Updates](Updates#english) · [Download](Download#english) · [Home](Home#english)
@@ -80,32 +102,48 @@ An unpacked `.app`, a portable archive and screenshots are outside the manifest.
 ## 简体中文
 
 > [!NOTE]
-> 本清单以 `release-v1.0.1` 为例。完成本地打包后，还需另行在 GitHub 发布。安装方法见[下载与安装](Download#简体中文)。
+> 正式版标签格式为 `release-vX.Y.Z`。完成本地打包后，还需另行在 GitHub 发布。安装方法见[下载与安装](Download#简体中文)。
 
 ### 1. 确定版本
 
-产品版本以 `src-tauri/Cargo.toml` 的 `[package].version` 为准。以 `1.0.1` 为例，同步 `src-tauri/Cargo.lock` 中 ClipAnchor 自身版本，再执行 `npm run version:sync` 同步两个 npm 文件。Tauri 继承 Cargo 版本。产品版本只写数字部分，不带标签前缀或重建后缀。
+在 `src-tauri/Cargo.toml` 的 `[package].version` 中填写产品版本 `X.Y.Z`，三段十进制数字均不带前导零。同步 `src-tauri/Cargo.lock` 中 ClipAnchor 自身版本，再执行 `npm run version:sync` 同步两个 npm 文件。Tauri 继承 Cargo 版本。
 
 ### 2. 在对应主机上构建
 
-所有平台使用同一份源码提交，先准备[开发环境](Development#简体中文)。从仓库根目录执行标准完整构建。清理步骤移除依赖及 Rust 构建产物，保留锁文件和原有 `release/` 目录。
+各平台使用同一份源码提交，先准备[开发环境](Development#简体中文)。下表列出源码支持的构建方式，实际发布的安装包以 [GitHub Releases](https://github.com/SELFEMO/ClipAnchor/releases) 为准。存在脚本不代表目标平台已通过真机验收。
 
-```bash
-npm run clean; npm install --registry=https://registry.npmmirror.com; npm run desktop:build
+在仓库根目录逐行执行以下命令，Windows 使用 `cmd.exe`。最后一行默认只构建宿主架构。清理步骤移除依赖及 Rust 构建产物，保留锁文件和原有 `release/` 目录。
+
+```text
+npm run clean
+npm install --registry=https://registry.npmmirror.com
+npm run desktop:build
 ```
 
-指定目标时，保留清理与依赖安装步骤，最后一步使用对应的桌面构建脚本。存在脚本不代表目标平台已通过真机验收。
+指定目标时，**只替换最后一行**。每批清理和安装依赖各一次。`:all` 按表中顺序构建并收集，首个架构成功后才处理第二个架构，中途不清理。
 
-| 目标 | 脚本 | 收集的产物 |
-|---|---|---|
-| Windows x64 | `npm run desktop:build:windows-x64` | `ClipAnchor_Windows_x64.exe`（NSIS）及按语言区分的可选 MSI |
-| Apple Silicon | `npm run desktop:build:macos-arm64` | `ClipAnchor_macOS_arm64.app` 和 `ClipAnchor_macOS_arm64.dmg` |
-| Intel Mac | `npm run desktop:build:macos-x64` | 构建成功时生成 `ClipAnchor_macOS_x64.app` 和 `ClipAnchor_macOS_x64.dmg` |
-| Linux x86_64 | `npm run desktop:build:linux-x64` | `ClipAnchor_Linux_x64.deb` 和 `ClipAnchor_Linux_x64.rpm` |
+| 主机 | x64 | ARM64 | 双架构及顺序 |
+|---|---|---|---|
+| Windows | `npm run desktop:build:windows-x64` | `npm run desktop:build:windows-arm64` | `npm run desktop:build:windows:all` (x64 → ARM64) |
+| macOS | `npm run desktop:build:macos-x64` | `npm run desktop:build:macos-arm64` | `npm run desktop:build:macos:all` (ARM64 → x64) |
+| Linux | `npm run desktop:build:linux-x64` | `npm run desktop:build:linux-arm64` | `npm run desktop:build:linux:all` (x64 → ARM64) |
 
-首次构建两个 Mac 架构时，执行 `rustup target add aarch64-apple-darwin x86_64-apple-darwin` 安装两个目标。将上方完整构建命令的最后一步换为 `npm run desktop:build:macos:all`。脚本先构建并收集 ARM64 产物，成功后才构建 x64，中途不清理。完成后，`release/` 应包含上表中的两套 APP 和 DMG。Homebrew Cask 仍只使用 ARM64 DMG。
+普通宿主构建将产物写入 `src-tauri/target/release/bundle/`，指定目标时写入 `src-tauri/target/<target-triple>/release/bundle/`。收集脚本将下列文件放入 `release/`，`<arch>` 替换为小写架构名。
 
-Tauri 将产物写入 `src-tauri/target/release/bundle/` 或 `src-tauri/target/<target-triple>/release/bundle/`。收集脚本为独立应用加上架构后缀。对外分发的 DMG 内保留 **ClipAnchor.app**，Windows 应用内更新继续使用 NSIS EXE。
+- **Windows** 每个架构生成三个安装包，分别为 `ClipAnchor_Windows_<arch>.exe`（NSIS）、`ClipAnchor_Windows_<arch>_en-US.msi` 和 `ClipAnchor_Windows_<arch>_zh-CN.msi`。双架构构建包含 `x64`、`arm64` 共六包。如需 `x86`，单独追加 `npm run desktop:build:windows-x86`，共九包。
+- **macOS** 首次构建双架构前执行 `rustup target add aarch64-apple-darwin x86_64-apple-darwin`。`arm64`、`x64` 各生成一套 `ClipAnchor_macOS_<arch>.app` 和 `ClipAnchor_macOS_<arch>.dmg`。对外分发 DMG，镜像内保留 **ClipAnchor.app**。
+- **Linux** 按所选架构（`x64`、`arm64`）分别生成 `ClipAnchor_Linux_<arch>.deb` 和 `ClipAnchor_Linux_<arch>.rpm`，双架构共四包。在 Ubuntu amd64 上构建双架构前，执行 `rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu` 和 `bash scripts/prepare-linux-arm64.sh`，准备 GNU 目标和 ARM64 交叉工具链。
+
+#### 便携目录
+
+普通宿主构建完成后，执行 `node scripts/package-portable.mjs`，默认输出到 `portable/ClipAnchor/`。Windows 便携打包仅使用普通宿主构建产物，须保留与 `clipanchor.exe` 同目录的 `ClipAnchor.portable`。输出目录必须尚不存在，以免覆盖已有数据。
+
+Linux 显式指定目标构建后，在清理前按架构执行下方对应命令。默认分别输出到 `release/portable/ClipAnchor_Linux_x64/` 和 `release/portable/ClipAnchor_Linux_arm64/`。
+
+```bash
+node scripts/package-portable.mjs --target x86_64-unknown-linux-gnu
+node scripts/package-portable.mjs --target aarch64-unknown-linux-gnu
+```
 
 ### 3. 核对图标和 DMG
 
@@ -113,28 +151,30 @@ Tauri 将产物写入 `src-tauri/target/release/bundle/` 或 `src-tauri/target/<
 - 编辑 `design/dmg-background.svg`，导出 4096 × 2560、460.8 DPI 的 `dmg-background-4k.png`，复制到 `src-tauri/macos/dmg-background.png`。在 `tauri.macos.conf.json` 中保持 640 × 400 点窗口、图标中心 (158, 125) 与 (482, 125) 和箭头对齐。
 - 在已登录的 Finder 桌面中构建，按提示允许自动化控制。打开镜像，核对两份应用的版本、图标及指向 `/Applications` 的快捷入口。在路径栏可见时确认两行说明均完整显示，随后推出镜像。当前流程未配置 Developer ID 签名和公证。
 
-### 4. 应用内自动安装和 Windows 脚本所需的清单
+### 4. 核对发布资产
 
-仅发布 Homebrew 时跳过此步骤。构建不会生成或刷新旧清单，手动命令会处理 `release/` 中的全部安装包。请先将其他版本和无关文件另行存放，再把本次发布的 EXE、MSI、DMG、DEB 和 RPM 汇总到该目录。从项目根目录重新生成清单。
+1. `release/` 可能保留旧文件，只选取本轮构建收集的安装包。保留本轮 Windows 和 Linux 收集日志中逐包输出的 SHA-256。
+2. 将选定的安装包上传至**同一份 GitHub 发布草稿**。禁止上传散装 `.app` 目录、用户数据和旧文件。当前流程无需单独的校验清单。
+3. **草稿阶段**逐一核对资产。每个预期文件名只能出现一次，`state` 必须为 `uploaded`。GitHub 的 `digest` 必须由 `sha256:` 和 64 位十六进制数字组成。将摘要与本地安装包核对，Windows 和 Linux 还要对照本轮收集日志。发现差异时先查清原因再发布。
+4. **正式发布后**，用实际发布的正式版标签和文件名核对每个资产的最终 `browser_download_url`，确保与 `https://github.com/SELFEMO/ClipAnchor/releases/download/<标签>/<文件名>` 完全一致。
 
-```bash
-node --input-type=module -e "import { writeChecksumManifest } from './scripts/release-checksums.mjs'; writeChecksumManifest('release')"
-```
-
-独立 `.app` 目录、便携压缩包和截图不在清单内。核对每个安装包只有一条对应记录。为了支持应用内自动安装和 Windows 安装脚本，发布前请将参与计算的原文件和最终的 `SHA256SUMS` 一起上传至**同一份发布草稿**。不要用某台主机的局部清单或历史版本摘要代替。
+请在发布说明中提醒用户，ClipAnchor 1.0.2 仍依赖 `SHA256SUMS`。首次升级到不附该清单的版本时，请手动安装，原先通过 Homebrew 安装的用户请用 Homebrew 升级。详见[软件更新](Updates#简体中文)。
 
 ### 5. 发布并核对统一 Tap
 
 1. 在 [ClipAnchor 的 Actions Secrets](https://github.com/SELFEMO/ClipAnchor/settings/secrets/actions) 中单独配置 `HOMEBREW_TAP_TOKEN`。细粒度 PAT 只授权 [SELFEMO/homebrew-tap](https://github.com/SELFEMO/homebrew-tap) 的 **Contents → Read and write**。令牌所属账号需要有权推送默认分支。密钥值不得出现在文档、命令或日志中。
-2. 标签应指向包含[工作流](https://github.com/SELFEMO/ClipAnchor/blob/main/.github/workflows/homebrew.yml)和[模板](https://github.com/SELFEMO/ClipAnchor/tree/main/.github/homebrew)的提交。Cargo 为 `1.0.1` 时使用 `release-v1.0.1`，勿勾选预发布。工作流监听 `published` 事件，跳过 `pre-release-v` 前缀和 GitHub 预发布版。
-3. Homebrew 分别处理 `ClipAnchor_macOS_arm64.dmg` 和 `ClipAnchor_Linux_x64.deb`。每个待更新包必须具有有效的 GitHub SHA-256 摘要。Homebrew 不读取 `SHA256SUMS`。缺包的平台保持原样，摘要无效时整次停止写入。 检查单次提交，变更范围限于 `Casks/clipanchor.rb` 和/或 `Formula/clipanchor.rb`。同步既有版本或后补平台时，在 [Actions → Publish ClipAnchor to Homebrew](https://github.com/SELFEMO/ClipAnchor/actions/workflows/homebrew.yml) 中选择 **Run workflow**，分支选 `main`，填写原标签（如 `release-v1.0.2`）。工作流使用当前脚本和原标签的 Cargo 版本。
+2. 标签应指向包含[工作流](https://github.com/SELFEMO/ClipAnchor/blob/main/.github/workflows/homebrew.yml)和[模板](https://github.com/SELFEMO/ClipAnchor/tree/main/.github/homebrew)的提交。Cargo 为 `X.Y.Z` 时标签必须严格写成 `release-vX.Y.Z`，勿勾选预发布。工作流监听 `published` 事件，跳过 `pre-release-v` 前缀和 GitHub 预发布版。
+3. 按以下规则核对 Tap 提交。当前工作流可在一次提交中更新两份配方。既有版本实际提供哪些架构，以该版本的发布资产和 Tap 配方为准。
+   - **macOS Cask**（`Casks/clipanchor.rb`）要求同一版本的 `ClipAnchor_macOS_arm64.dmg` 和 `ClipAnchor_macOS_x64.dmg` 均已上传，各自记录 SHA-256。任一缺失或尚未上传完成，Cask 保持原样。
+   - **Linux Formula**（`Formula/clipanchor.rb`）分别固定 `ClipAnchor_Linux_x64.deb` 和 `ClipAnchor_Linux_arm64.deb` 的版本、URL 与 SHA-256。某个架构缺包或尚未上传完成时保留该架构原有记录，首次没有记录则暂不提供该架构。
+   - **手动补同步**既有版本或新增架构时，在 [Actions → Publish ClipAnchor to Homebrew](https://github.com/SELFEMO/ClipAnchor/actions/workflows/homebrew.yml) 中选择 **Run workflow**，分支选 `main`，填写原标签。工作流使用当前脚本和原标签的 Cargo 版本。
 4. 在支持的平台上验收安装、升级、普通卸载和旧 Tap 切换，检查已有数据和自启动。首次验收前冻结主仓库根目录的旧配方。记录实际结果后再宣布可用。
 
 | 结果 | 维护者操作 |
 |---|---|
-| 平台缺包或摘要异常 | 缺包的平台跳过。摘要异常时先核对资产再同步。各平台分别防止降级。 |
-| 版本较旧或内容相同 | 应无新增提交，数字版本较低的发布不能覆盖新版。 |
-| 同一标签下更换安装包 | 工作流停止。同号重建一次可用 `release-v1.0.1-rebuild`，Cargo 仍为 `1.0.1`。Cask 版本为 `1.0.1,1`，Formula 添加 `revision 1`。后续变更提升产品版本并重置修订号。 |
+| 预期资产同名重复，或已上传资产 URL 错误、摘要缺失或格式无效 | 终止整次 Tap 写入，先查清原因再同步。 |
+| 版本较旧或内容相同 | 补同步时，Cask 与 Linux 各架构分别跳过降级。配方无变化时不新增提交。 |
+| 已发布的安装包需要修正 | 保留原标签和原安装包，提升补丁版本后重新构建，用新的 `release-vX.Y.Z` 标签发布。Tap 会拒绝同版本已记录安装包的摘要变更。 |
 | 推送被拒绝 | 检查令牌权限与分支规则。若其他项目已更新 Tap，基于最新分支重新执行。禁止强制推送。 |
 
 [开发指南](Development#简体中文) · [软件更新](Updates#简体中文) · [下载与安装](Download#简体中文) · [首页](Home#简体中文)

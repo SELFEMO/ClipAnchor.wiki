@@ -20,19 +20,23 @@ flowchart TD
 
 ### Requirements
 
-Install Git, Node.js `>=20.19.0`, npm, stable Rust and the native dependencies for your desktop. Use Visual Studio Build Tools and WebView2 on Windows. On macOS install the native development tools and use a logged-in Finder session for DMG builds. On Ubuntu x64 prepare the native libraries and target first.
+This guide covers the **v2.0.1 development source**. Install Git, npm, stable Rust and a Node.js version supported by the locked Vite release (`^20.19.0 || >=22.12.0`). For installation commands, see the Windows build tools and Linux installer sections of `README.md` in your checkout.
 
-```bash
-sudo apt update
-sudo apt install -y build-essential curl wget file libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libwebkit2gtk-4.1-dev
-rustup target add x86_64-unknown-linux-gnu
-```
+- **Windows** requires WebView2, Visual Studio Build Tools with C++ and the Windows SDK. Install the Rust MSVC target and MSVC tools for each requested architecture. Add NASM for x86 and `clang-cl` for ARM64. NASM is optional for x64. To inspect installers on the build host, put the full 7-Zip installation (`7z.exe`) on `PATH` and enable JScript in Windows Script Host so `cscript.exe` can read MSI metadata through Windows Installer COM.
+- **macOS** requires the native development tools and a logged-in Finder session for DMG builds.
+- **GNU/Linux** requires a native build toolchain, `pkg-config` and development libraries for GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, librsvg and D-Bus. Collecting DEB and RPM packages requires binutils, dpkg, tar, rpm, rpm2cpio and cpio.
+- **Linux ARM64** uses the `aarch64-unknown-linux-gnu` target. To cross-compile from Ubuntu amd64, also run `bash scripts/prepare-linux-arm64.sh` once as a regular user to prepare the compiler and target libraries. Native ARM64 hosts use their own libraries and skip this script.
 
 ### Run the desktop app
 
 ```bash
 git clone https://github.com/SELFEMO/ClipAnchor.git
 cd ClipAnchor
+```
+
+Before installing dependencies, select the branch or tag for your version. A clone starts on the default branch. Check that its `package.json` lists the scripts you need. The default branch and older releases may lack `desktop:build:windows:all` or `desktop:build:linux:all`.
+
+```bash
 npm install --registry=https://registry.npmmirror.com
 npm run desktop:dev
 ```
@@ -54,12 +58,14 @@ The Rust entry point handles version-only requests before desktop startup. `AppS
 | `data/` | Local runtime data when this platform uses a sibling data directory |
 | `docs/index.html` | Static website for GitHub Pages. Not part of the desktop runtime |
 | `docs/i18n/` | Language-pack guide and JSON template |
-| `scripts/` | Dev launcher, clean, release collection, Windows install script |
-| `release/` | Collected host bundles and installer checksums |
+| `scripts/` | Dev launcher, cleanup, release collection, portable packaging and Windows installation |
+| `release/` | Installers and macOS app bundles collected for the host or explicit targets. Windows and Linux collectors print each installer’s SHA-256 in the current build log |
+| `portable/ClipAnchor/` | Default portable output after a regular host build |
+| `release/portable/` | Default parent directory for portable packages prepared with an explicit Linux `--target` |
 
 ### Build installers
 
-Start with [Publishing](Publishing#english) for target commands, version sync, 4K assets, checksums and Homebrew. `npm run build` alone only creates the Vite frontend.
+See [Publishing](Publishing#english) for target commands, portable packaging, version sync, 4K assets, GitHub release asset verification and Homebrew. `npm run build` alone only creates the Vite frontend.
 
 ### Contributing
 
@@ -87,19 +93,23 @@ The project uses AI-assisted development and the [Apache 2.0 license](https://gi
 
 ### 环境
 
-安装 Git、Node.js `>=20.19.0`、npm、稳定版 Rust 和目标平台原生依赖。Windows 需要 Visual Studio Build Tools 与 WebView2。macOS 需要原生开发工具，制作 DMG 时应登录 Finder 图形桌面。Ubuntu x64 首次使用先准备原生库和目标。
+本页对应 **v2.0.1 开发版源码**。安装 Git、npm、稳定版 Rust 和符合当前锁定版 Vite 要求的 Node.js（`^20.19.0 || >=22.12.0`）。具体安装命令见所选源码版本的 `README.zh-CN.md` 中的“Windows 构建工具”和“Linux 安装包构建”。
 
-```bash
-sudo apt update
-sudo apt install -y build-essential curl wget file libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libwebkit2gtk-4.1-dev
-rustup target add x86_64-unknown-linux-gnu
-```
+- **Windows** 需要 WebView2、含 C++ 组件的 Visual Studio Build Tools 和 Windows SDK。按目标架构安装对应的 Rust MSVC 目标和 MSVC 工具。x86 另需 NASM，ARM64 另需 `clang-cl`，x64 可选装 NASM。构建机核验安装包还需将完整 7-Zip 的 `7z.exe` 加入 `PATH`，并在 Windows Script Host 中启用 JScript，以便 `cscript.exe` 通过 Windows Installer COM 读取 MSI 元数据。
+- **macOS** 需要原生开发工具，制作 DMG 时应登录 Finder 图形桌面。
+- **GNU/Linux** 需要本机编译工具链、`pkg-config` 以及 GTK 3、WebKitGTK 4.1、Ayatana AppIndicator、librsvg 和 D-Bus 开发库。收集 DEB 和 RPM 还需 binutils、dpkg、tar、rpm、rpm2cpio 和 cpio。
+- **Linux ARM64** 使用 `aarch64-unknown-linux-gnu` 目标。在 Ubuntu amd64 上交叉编译时，还需以普通用户身份执行一次 `bash scripts/prepare-linux-arm64.sh`，准备交叉编译器和目标库。ARM64 原生构建直接使用本机库，跳过此脚本。
 
 ### 运行桌面应用
 
 ```bash
 git clone https://github.com/SELFEMO/ClipAnchor.git
 cd ClipAnchor
+```
+
+克隆后默认位于仓库的默认分支。安装依赖前，先切换到所需版本的分支或标签，核对该版本 `package.json` 中的脚本。默认分支和旧版源码可能没有 `desktop:build:windows:all` 或 `desktop:build:linux:all`。
+
+```bash
 npm install --registry=https://registry.npmmirror.com
 npm run desktop:dev
 ```
@@ -121,12 +131,14 @@ Rust 入口会在桌面程序启动前处理版本查询。`AppState::new` 解�
 | `data/` | 该平台使用程序同级数据目录时的运行数据 |
 | `docs/index.html` | GitHub Pages 用的静态官网，不参与桌面程序运行 |
 | `docs/i18n/` | 语言包说明和 JSON 模板 |
-| `scripts/` | 开发启动、清理、发布收集、Windows 安装脚本 |
-| `release/` | 按主机收集的打包产物与安装包校验清单 |
+| `scripts/` | 开发启动、清理、发布收集、便携打包和 Windows 安装脚本 |
+| `release/` | 按宿主架构或指定目标收集的安装包及 macOS 应用包。Windows 和 Linux 收集脚本在本轮构建日志中逐包输出 SHA-256 |
+| `portable/ClipAnchor/` | 普通宿主构建后打包便携版的默认输出目录 |
+| `release/portable/` | Linux 便携打包显式指定 `--target` 时各架构输出目录的默认上级目录 |
 
 ### 构建安装包
 
-各平台命令、版本同步、4K 素材、校验清单和 Homebrew 维护见[构建与发布](Publishing#简体中文)。单独执行 `npm run build` 只生成 Vite 前端。
+各平台命令、便携打包、版本同步、4K 素材、GitHub 发布资产核验和 Homebrew 维护见[构建与发布](Publishing#简体中文)。单独执行 `npm run build` 只生成 Vite 前端。
 
 ### 参与修改
 
