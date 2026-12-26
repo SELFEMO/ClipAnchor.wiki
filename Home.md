@@ -17,6 +17,7 @@
 | I want to… | Start here |
 |---|---|
 | Decide which clips to save or show | [Features](Features#english) · [Settings](Settings#english) |
+| Paste a saved snippet into another app on Windows or macOS | [Quick Entry](Usage#quick-entry) · [Mac permissions](Platforms#quick-entry-permissions) |
 | Work with sensitive content or pause capture | [Privacy](Privacy#english) |
 | Back up history or change computers | [Data and recovery](Data#english) |
 | Add a language or repair a translation | [Language packs](Language-packs#english) |
@@ -25,9 +26,11 @@
 
 ### What was checked
 
-This handbook describes **v2.0.1**. The latest stable release at the time of writing is [release-v1.0.2](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v1.0.2). Check [Releases](https://github.com/SELFEMO/ClipAnchor/releases) for available downloads. A successful local build alone does not verify installation, launch or upgrade.
+The latest stable release is [v2.0.1](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v2.0.1). **v2.1.0 is in development.** Quick Entry, the macOS permission guide and the updated settings menus described here are part of that unreleased version.
 
-| Target | Current build and runtime evidence |
+The local v2.1.0 macOS ARM64 app and DMG were built. The standalone app and the copy inside the DMG passed strict code signature checks. First launch through Homebrew, permission handling and pasting into other apps still need verification. Windows and Linux builds and acceptance checks are pending.
+
+| Target | Earlier build and runtime evidence |
 |---|---|
 | Windows x64 and ARM64 | `desktop:build:windows:all` succeeded and produced six installers in total. |
 | Linux x64 and ARM64 | `desktop:build:linux:all` succeeded and produced four packages in total, one DEB and one RPM per architecture. |
@@ -39,7 +42,7 @@ This handbook describes **v2.0.1**. The latest stable release at the time of wri
 - Earlier versions passed desktop smoke checks on Windows x64 and Ubuntu x64. Those checks did not cover the 1.0.1 packages.
 - On Apple Silicon, the local 1.0.1 app and DMG were built. Checks covered both copies of the app, their versions and icons, the Finder layout, the Applications link and the DMG checksum. Installation and launch were outside that check.
 
-The [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) lists v1.0.2 for Apple Silicon and Linux x64. Check the current [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) or [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb) for supported versions and architectures. Installation, upgrade and migration through the Tap remain unverified here.
+The [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) offered v1.0.2 for Apple Silicon and Linux x64. The earlier checks did not cover installation, upgrade or migration through the Tap. Check the current [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) or [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb) for supported versions and architectures.
 
 [Workflow](Workflow#english) · [FAQ](FAQ#english) · [Home](Home#english)
 
@@ -54,6 +57,7 @@ The [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) lists v1.0.2
 | 我想做什么 | 从这里开始 |
 |---|---|
 | 选择哪些内容弹窗、哪些写入历史 | [功能特性](Features#简体中文) · [设置详解](Settings#简体中文) |
+| 在 Windows 或 macOS 上将常用片段粘贴到其他应用 | [快捷键入](Usage#快捷键入) · [Mac 授权](Platforms#快捷键入授权) |
 | 复制敏感内容前暂停监听 | [隐私保护](Privacy#简体中文) |
 | 备份历史或迁移到新电脑 | [数据管理与恢复](Data#简体中文) |
 | 添加语言或修复译文 | [扩展语言包](Language-packs#简体中文) |
@@ -62,9 +66,11 @@ The [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) lists v1.0.2
 
 ### 验证范围
 
-本手册对应 **v2.0.1**。撰写时最新正式版为 [release-v1.0.2](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v1.0.2)，可下载的安装包以 [Releases](https://github.com/SELFEMO/ClipAnchor/releases) 为准。本地构建通过不能证明安装、启动或升级已通过验证。
+最新正式版为 [v2.0.1](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v2.0.1)。**v2.1.0 仍在开发，尚未发布。** 本手册介绍的快捷键入、macOS 授权引导和新版设置下拉菜单属于 v2.1.0。
 
-| 平台 | 本轮构建与已有运行记录 |
+本机已构建 v2.1.0 的 macOS ARM64 应用和 DMG，独立应用与镜像内的应用均通过严格代码验签。Homebrew 首次启动、实际授权及跨应用粘贴仍待验收。Windows 和 Linux 尚待构建与验收。
+
+| 平台 | 历史构建与运行记录 |
 |---|---|
 | Windows x64 和 ARM64 | `desktop:build:windows:all` 构建通过，共生成 6 个安装包。 |
 | Linux x64 和 ARM64 | `desktop:build:linux:all` 构建通过，每种架构各生成 1 个 DEB 和 1 个 RPM，共 4 个包。 |
@@ -76,6 +82,6 @@ The [SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) lists v1.0.2
 - Windows x64 和 Ubuntu x64 上的历史版本通过了桌面冒烟检查，当时未验证这两个平台的 1.0.1 安装包。
 - macOS Apple Silicon 曾在本机构建 1.0.1 独立应用和 DMG，核对了两份应用的版本、图标、Finder 布局、应用程序快捷入口和 DMG 校验值。该次检查未安装或启动应用。
 
-[SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) 已提供 Apple Silicon 和 Linux x64 的 v1.0.2 配方。当前可用版本和架构请查看 [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) 或 [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb)。本次未验证通过 Tap 安装、升级和迁移。
+[SELFEMO Homebrew Tap](https://github.com/SELFEMO/homebrew-tap) 曾提供 Apple Silicon 和 Linux x64 的 v1.0.2 配方。当时未验证通过 Tap 安装、升级和迁移。当前可用版本和架构请查看 [macOS Cask](https://github.com/SELFEMO/homebrew-tap/blob/main/Casks/clipanchor.rb) 或 [Linux Formula](https://github.com/SELFEMO/homebrew-tap/blob/main/Formula/clipanchor.rb)。
 
 [首次使用](Workflow#简体中文) · [常见问题](FAQ#简体中文) · [首页](Home#简体中文)

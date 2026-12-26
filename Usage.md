@@ -26,6 +26,20 @@ An identical capture refreshes the existing record. If a matching card is alread
 
 A favorite appears in both history and Favorites. In **Settings → Data management**, clearing non-favorites leaves it intact. For age-based deletion, check **Keep favorites** before confirming. Turning that protection off can delete older favorites. Force clear includes all favorites. [Back up first](Data#english).
 
+### Quick Entry
+
+**v2.1.0 development builds on Windows and macOS.** If you have a recent text record in history, you can try Quick Entry before saving a snippet. On Mac, follow the [permission guide](Platforms#quick-entry-permissions) first.
+
+1. Click an editable text field outside a password box. Press `Ctrl+Alt+J` on Windows or `Control+Option+J` on macOS. You can change the shortcut in [Settings](Settings#shortcuts-and-popup-position).
+2. The panel lists up to two recent text records above the first ten saved snippets. It shows up to four rows at once. Use ↑ or ↓ to move through the list and check the preview, especially when two snippets start with the same line.
+3. Click an item or press Enter to paste the full text. Esc, the same shortcut or switching to another window cancels the selection and leaves the clipboard unchanged.
+
+The selected text stays on the clipboard. ClipAnchor skips its own write, so it creates no extra history record or popup. If the panel says **Copied**, paste manually with `Ctrl+V` or `⌘V`. If it reports a lost target, click the intended field and open the panel again.
+
+**Manage snippets.** Choose **Quick Entry → New snippet**, or choose **Save as snippet** on a text favorite, edit the draft and save it. The original favorite stays unchanged. Search by text to find, edit or delete a snippet. Clear the search to reorder snippets by dragging a handle or pressing ↑ or ↓ with the handle focused.
+
+The first ten positions are **Panel snippets**. Once full, each new snippet goes to position 11 at the top of **More snippets**. **Move to panel** puts it in position 10 and keeps the previous tenth snippet in **More snippets**.
+
 ### Popup position
 
 On Windows and macOS, drag the sample card on the position map and confirm. This sets the starting point for future cards. Moving an individual pinned card only changes that window. Linux hides the position map.
@@ -42,6 +56,7 @@ Windows and macOS. Linux hides the shortcut settings because portal and desktop 
 | `Ctrl+Shift+L` | Enter Lite mode |
 | `Ctrl+Shift+T` | Toggle dark and light theme |
 | `Ctrl+Shift+S` | Pause or resume clipboard listening |
+| Windows `Ctrl+Alt+J` · macOS `Control+Option+J` | Open Quick Entry or cancel the open panel (v2.1.0 development builds) |
 
 The shortcut fields warn on duplicates, invalid chords, and likely system conflicts. On macOS, Command+W hides the main window and cannot be edited. It does not quit ClipAnchor.
 
@@ -75,6 +90,20 @@ Launch at startup uses `--clipanchor-startup`. Sign-in leaves the window hidden 
 
 收藏项同时出现在历史和收藏列表中。**设置 → 数据管理 → 清空非收藏记录**会保留收藏。按天清理前请检查**保留收藏**，取消勾选可能删除较早的收藏。**强制清空全部**包含所有收藏，请[先备份](Data#简体中文)。
 
+### 快捷键入
+
+**适用于 Windows 和 macOS 的 v2.1.0 开发版。** 历史中有最近的文本记录时，无需先新建片段就能试用。Mac 用户请先按[授权引导](Platforms#快捷键入授权)操作。
+
+1. 将光标放入可编辑的非密码文本框。Windows 按 `Ctrl+Alt+J`，macOS 按 `Control+Option+J`。可在[设置](Settings#快捷键与弹窗位置)中修改组合键。
+2. 浮窗上方列出最近两条文本历史，下方列出前十条常用片段，同屏最多四行。按 ↑ 或 ↓ 移动选择。遇到首行相同的多行片段，可通过预览区确认正文。
+3. 单击一项或按回车粘贴全文。按 Esc、再次按同一快捷键或切换到其他窗口即可取消，剪贴板保持不变。
+
+粘贴后，所选文本保留在剪贴板中。ClipAnchor 会跳过这次写入，避免重复入库或弹出卡片。若提示**已复制**，可按 `Ctrl+V` 或 `⌘V` 手动粘贴。若提示原输入框失去焦点，请点回目标输入框，再次唤起浮窗。
+
+**整理片段。** 选择「快捷键入 → 新建片段」，或在收藏夹对文本选择「存为片段」，编辑草稿后保存。原收藏保持不变。可按正文搜索、编辑或删除片段。清空搜索后，可拖动手柄排序，也可在手柄获得焦点时按 ↑ 或 ↓ 调整顺序。
+
+前十位是「浮窗片段」。满十条后，新片段排在第 11 位，位于「更多片段」顶部。点「移入面板」可将该片段放到第 10 位，原第 10 条会移到「更多片段」中保留。
+
 ### 弹窗位置
 
 在 Windows 与 macOS 上，打开弹窗位置地图，拖动模拟卡片后确认即可改变后续弹窗的起点。单独拖动已置顶卡片只会移动当前窗口。Linux 隐藏了位置地图。
@@ -91,6 +120,7 @@ Launch at startup uses `--clipanchor-startup`. Sign-in leaves the window hidden 
 | `Ctrl+Shift+L` | 进入轻量模式 |
 | `Ctrl+Shift+T` | 在深色和浅色主题之间切换 |
 | `Ctrl+Shift+S` | 暂停或恢复剪贴板监听 |
+| Windows `Ctrl+Alt+J` · macOS `Control+Option+J` | 打开快捷键入浮窗，或取消当前选择（v2.1.0 开发版） |
 
 快捷键输入会提示重复、无效组合，以及可能已被系统占用的组合。macOS 内置的 Command+W 会隐藏主窗口，不能修改，也不会退出 ClipAnchor。
 

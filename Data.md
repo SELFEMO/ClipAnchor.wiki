@@ -39,6 +39,8 @@ On Windows, v2.0.1 does not scan, migrate or delete old data directories. Before
 
 ### Export records or back up everything?
 
+**[Quick Entry](Usage#quick-entry) in v2.1.0.** The local database stores snippets and their order separately from history. Clearing history, including favorites, leaves these snippets in place. JSON and CSV exports omit them, and importing history leaves them unchanged. To move snippets with their order and preferences, quit ClipAnchor and back up the entire active directory.
+
 | Goal | What to keep |
 |---|---|
 | Inspect or exchange records | In **Data management** choose Export JSON or Export CSV and select the destination in the save dialog. Both preserve record attributes and paths. |
@@ -106,6 +108,8 @@ Windows v2.0.1 不会扫描、迁移或删除旧数据目录。升级前请先�
 ```
 
 ### 导出记录还是完整备份
+
+**v2.1.0 的[快捷键入](Usage#快捷键入)。** 本地数据库独立保存片段及其顺序。即使清空包括收藏在内的全部历史，片段也会保留。JSON 和 CSV 历史导出不包含片段及顺序，导入历史也不会改动片段。要连同排序和偏好一起迁移，请完全退出 ClipAnchor 后备份整个活动目录。
 
 | 目的 | 应保存的内容 |
 |---|---|

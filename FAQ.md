@@ -46,6 +46,8 @@ Start with the symptom. If it persists, include the platform, version, steps and
 |---|---|---|
 | **Autostart stopped after moving the app** | The login entry may reference an old path. | Launch the intended copy. Check Task Manager on Windows or toggle launch at startup on macOS or Linux. [Platforms](Platforms#english) |
 | **A shortcut is missing or conflicts** | Linux hides global shortcuts. Other desktops can reserve key combinations. | Use the tray, or change the combination where shortcut settings are available. [Settings](Settings#english) |
+| **I can’t find Quick Entry** | Stable v2.0.1 lacks this feature. The v2.1.0 development version supports it on Windows and macOS. | Check the version and platform before changing shortcuts. [Usage](Usage#quick-entry) |
+| **Quick Entry opens but does not paste** | The field may be read-only, protected or no longer focused. A Mac may have access to only certain apps. | Click an editable non-password field in an authorized app. On Mac, check the [permission guide](Platforms#quick-entry-permissions). If you see **Copied**, use `Ctrl+V` or `⌘V`. |
 | **Are `f_*` files logs?** | They are typically WebView2 cache files on Windows. | Check the current profile path. For rotating application logs use Log management, with seven days of retention by default. [Data](Data#english) |
 
 ### Languages and translation
@@ -110,6 +112,8 @@ Start with the symptom. If it persists, include the platform, version, steps and
 |---|---|---|
 | **移动程序后无法自启动** | 登录项可能引用旧路径。 | 手动打开目标副本。Windows 检查任务管理器，macOS 或 Linux 重新切换自启动开关。 [平台差异](Platforms#简体中文) |
 | **快捷键缺失或冲突** | Linux 隐藏全局快捷键，其他系统可能占用组合键。 | 使用托盘，或在支持快捷键的平台更换组合键。 [设置详解](Settings#简体中文) |
+| **找不到快捷键入** | 正式版 v2.0.1 尚无此功能。v2.1.0 开发版仅在 Windows 与 macOS 上提供。 | 先确认应用版本与平台，再检查[快捷键入用法](Usage#快捷键入)。 |
+| **快捷键入浮窗打开后没有粘贴** | 输入框可能只读、受保护或已失去焦点。Mac 可能只允许控制部分应用。 | 点回已授权应用中可编辑的非密码输入框。Mac 用户可查看[授权引导](Platforms#快捷键入授权)。若提示「已复制」，按 `Ctrl+V` 或 `⌘V` 手动粘贴。 |
 | **`f_*` 是日志吗？** | Windows 上这些文件通常是 WebView2 缓存。 | 先核对当前配置目录。应用日志请在日志管理中查看，默认保留七天。 [数据管理](Data#简体中文) |
 
 ### 语言与翻译

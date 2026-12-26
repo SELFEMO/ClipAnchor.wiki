@@ -17,6 +17,8 @@ ClipAnchor processes clipboard content locally. In **Settings → Privacy**, tur
 
 Light checks copied text and file paths, including directory names, for private keys, explicit credential assignments, tokens, passwords, card or phone numbers, Chinese identity numbers and verification codes. Long text uses narrower checks to avoid rejecting entire articles or logs. The rules can miss secrets or flag innocent text. Images receive no text recognition. Disable image capture or pause for sensitive screenshots. A legacy `smart` setting maps to Light.
 
+In v2.1.0, pausing capture and using the Light filter affect automatic capture. Snippets you save manually remain available. Confirming a [Quick Entry](Usage#quick-entry) selection writes the full text to the system clipboard and leaves it there after pasting. See [Mac permissions](Platforms#quick-entry-permissions).
+
 ### Network use and credentials
 
 Update checks contact GitHub. Generating or updating a language pack sends English interface strings to the chosen translation provider. Built-in languages and manually installed packs can be used offline. An entered API key is sent to its provider. Only enter it in the translation service controls.
@@ -51,6 +53,8 @@ ClipAnchor 在本机处理剪贴板内容。复制密码或私人截图前，请
 | 轻量 | 在创建卡片或写入历史前跳过疑似机密，不改写已有历史。 |
 
 轻量过滤检查复制的文本和文件路径（含目录名），识别私钥、明确的凭据赋值、令牌、密码、卡号、电话号码、中国居民身份证号和验证码等。长文本采用更窄的判断条件，减少对整篇文章或日志的误判。规则可能漏判或误判。图片不会进行文字识别，处理敏感截图时请关闭图片捕获或暂停监听。旧配置的 `smart` 会转为轻量过滤。
+
+在 v2.1.0 中，暂停监听和轻量过滤作用于自动捕获，手动保存的片段仍可使用。确认[快捷键入](Usage#快捷键入)选项会主动将全文写入系统剪贴板，粘贴后仍会保留。另见 [Mac 授权](Platforms#快捷键入授权)。
 
 ### 联网与凭据
 

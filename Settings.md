@@ -4,7 +4,9 @@
 
 ## English
 
-Open **Settings** in the main window. The defaults below apply to a new **v2.0.1** profile. Existing settings and the operating system’s login preferences can change what you see.
+Open **Settings** in the main window. These defaults apply to a new **v2.1.0 development** profile. Existing settings and the operating system’s login preferences can change what you see.
+
+Dropdown menus open above or below the control according to available space. A check marks the saved choice. Up to six options fit at once. Scroll within the menu or press ↑ and ↓ to move, Enter to confirm and Esc to keep the previous choice.
 
 ### Basic and privacy
 
@@ -42,6 +44,10 @@ On macOS, Lite temporarily hides the Dock icon. Reopening the main window restor
 
 ### Shortcuts and popup position
 
+On Windows and macOS, click the shortcut at the top of [Quick Entry](Usage#quick-entry) to jump to its setting. The defaults are `Ctrl+Alt+J` on Windows and `Control+Option+J` on macOS. Mac users can also [open the permission guide](Platforms#quick-entry-permissions) here.
+
+**Default panel selection** has 11 choices. Pick **Most recently copied text** or one of the ten frequent snippet positions. The initial setting is **Frequent snippet 1**. The position follows your current order. For example, if you choose position 5 but have only three snippets, the panel selects the first snippet until you have five again. If your preferred group is empty, the first item in the other group is selected. Your saved preference stays the same.
+
 On Windows and macOS, focus a shortcut field and press a combination. Resolve any conflict warning. To change where new cards appear, drag the sample card on the screen map and confirm. Linux hides both sections. Use the tray and move pinned cards manually. See the [default shortcuts](Usage#shortcuts).
 
 ### Data, logs and updates
@@ -62,7 +68,9 @@ On Windows and macOS, focus a shortcut field and press a combination. Resolve an
 
 ## 简体中文
 
-在主窗口打开**设置**。以下默认值适用于 **v2.0.1** 新建配置。已有配置和系统登录项状态会影响实际显示。
+在主窗口打开**设置**。以下默认值适用于 **v2.1.0 开发版**的新建配置。已有配置和系统登录项状态会影响实际显示。
+
+下拉菜单会根据可用空间向上或向下展开，当前选项旁有勾选标记。同屏最多显示六项，可在菜单内滚动，也可按 ↑ 或 ↓ 移动、回车确认、Esc 取消并保留原选择。
 
 ### 基础设置与隐私
 
@@ -99,6 +107,10 @@ On Windows and macOS, focus a shortcut field and press a combination. Resolve an
 在搜索结果上按回车、双击记录或点击记录的复制按钮，都受**复制后主窗口**设置控制。两项窗口设置都在**外观**中。
 
 ### 快捷键与弹窗位置
+
+在 Windows 和 macOS 上，点[快捷键入](Usage#快捷键入)页顶部的组合键即可跳到对应设置。Windows 默认为 `Ctrl+Alt+J`，macOS 默认为 `Control+Option+J`。Mac 用户还可以在这里[打开授权引导](Platforms#快捷键入授权)。
+
+**浮窗默认选中**有 11 个选项，可选「最近复制的文本」或常用片段第 1 至 10 位，初始为「常用片段第 1 位」。排序后，默认选中跟随位置。例如设为第 5 位但目前只有 3 条片段时，浮窗暂选第 1 条，补足 5 条后恢复选中第 5 位。所选分组为空时改选另一组的第 1 条，已保存的偏好保持不变。
 
 在 Windows 和 macOS 上，选中快捷键输入框后按下组合键，遇到冲突提示时换一组。要改变新卡片的出现位置，在屏幕地图上拖动模拟卡片并确认。Linux 隐藏这两组设置，可使用托盘并手动拖动已置顶卡片。详见[默认快捷键](Usage#快捷键)。
 

@@ -13,6 +13,9 @@ flowchart TD
     F --> H["Popup windows · 弹窗"]
     D --> I["Tray and autostart · 托盘与自启动"]
     D --> J["Updates and verification · 更新与校验"]
+    D --> K["Quick Entry · 快捷键入"]
+    K --> L["Recent text and saved snippets · 最近文本与常用片段"]
+    L --> M["Paste selection into the original field · 将所选文本粘贴回原输入框"]
     G -->|history-updated| A
 ```
 
@@ -20,7 +23,7 @@ flowchart TD
 
 ### Requirements
 
-This guide covers the **v2.0.1 development source**. Install Git, npm, stable Rust and a Node.js version supported by the locked Vite release (`^20.19.0 || >=22.12.0`). For installation commands, see the Windows build tools and Linux installer sections of `README.md` in your checkout.
+This guide covers the **unreleased v2.1.0 source**. See [Home](Home#what-was-checked) for current build results. Install Git, npm, stable Rust and a Node.js version supported by the locked Vite release (`^20.19.0 || >=22.12.0`). For installation commands, see the Windows build tools and Linux installer sections of `README.md` in your checkout.
 
 - **Windows** requires WebView2, Visual Studio Build Tools with C++ and the Windows SDK. Install the Rust MSVC target and MSVC tools for each requested architecture. Add NASM for x86 and `clang-cl` for ARM64. NASM is optional for x64. To inspect installers on the build host, put the full 7-Zip installation (`7z.exe`) on `PATH` and enable JScript in Windows Script Host so `cscript.exe` can read MSI metadata through Windows Installer COM.
 - **macOS** requires the native development tools and a logged-in Finder session for DMG builds.
@@ -52,9 +55,9 @@ The Rust entry point handles version-only requests before desktop startup. `AppS
 | Path | Role |
 |---|---|
 | `src/index.html` | Vite entry. Production emits `dist/index.html` for the main window and popups |
-| `src/` | React shell, Clipboard page, Settings, popup page, API wrapper, locales, hooks, styles |
+| `src/` | React shell, Clipboard, Favorites, Quick Entry, Settings, clipboard cards, Quick Entry panel, macOS permission guide, API wrapper, locales, hooks and styles |
 | `src/locales/` | Built-in English and Simplified Chinese |
-| `src-tauri/` | Clipboard monitor, database, tray, autostart, shortcuts, single instance, updates, windows |
+| `src-tauri/` | Clipboard monitor, database, tray, autostart, shortcuts, native Quick Entry on Windows and macOS, single instance, updates and windows |
 | `data/` | Local runtime data when this platform uses a sibling data directory |
 | `docs/index.html` | Static website for GitHub Pages. Not part of the desktop runtime |
 | `docs/i18n/` | Language-pack guide and JSON template |
@@ -93,7 +96,7 @@ The project uses AI-assisted development and the [Apache 2.0 license](https://gi
 
 ### 环境
 
-本页对应 **v2.0.1 开发版源码**。安装 Git、npm、稳定版 Rust 和符合当前锁定版 Vite 要求的 Node.js（`^20.19.0 || >=22.12.0`）。具体安装命令见所选源码版本的 `README.zh-CN.md` 中的“Windows 构建工具”和“Linux 安装包构建”。
+本页对应**尚未发布的 v2.1.0 开发版源码**。当前构建结果见[首页](Home#验证范围)。安装 Git、npm、稳定版 Rust 和符合当前锁定版 Vite 要求的 Node.js（`^20.19.0 || >=22.12.0`）。具体安装命令见所选源码版本的 `README.zh-CN.md` 中的“Windows 构建工具”和“Linux 安装包构建”。
 
 - **Windows** 需要 WebView2、含 C++ 组件的 Visual Studio Build Tools 和 Windows SDK。按目标架构安装对应的 Rust MSVC 目标和 MSVC 工具。x86 另需 NASM，ARM64 另需 `clang-cl`，x64 可选装 NASM。构建机核验安装包还需将完整 7-Zip 的 `7z.exe` 加入 `PATH`，并在 Windows Script Host 中启用 JScript，以便 `cscript.exe` 通过 Windows Installer COM 读取 MSI 元数据。
 - **macOS** 需要原生开发工具，制作 DMG 时应登录 Finder 图形桌面。
@@ -125,9 +128,9 @@ Rust 入口会在桌面程序启动前处理版本查询。`AppState::new` 解�
 | 路径 | 作用 |
 |---|---|
 | `src/index.html` | Vite 入口。构建后输出 `dist/index.html`，供主窗口和弹窗加载 |
-| `src/` | React 主界面、剪贴板页、设置、弹窗页、接口、语言、Hooks、样式 |
+| `src/` | React 主界面、剪贴板、收藏夹、快捷键入、设置、剪贴板卡片、快捷键入浮窗、macOS 授权引导、接口、语言、Hooks、样式 |
 | `src/locales/` | 内置英文和简体中文 |
-| `src-tauri/` | 剪贴板监听、数据库、托盘、自启动、快捷键、单实例、更新、窗口 |
+| `src-tauri/` | 剪贴板监听、数据库、托盘、自启动、快捷键、Windows 和 macOS 原生快捷键入、单实例、更新、窗口 |
 | `data/` | 该平台使用程序同级数据目录时的运行数据 |
 | `docs/index.html` | GitHub Pages 用的静态官网，不参与桌面程序运行 |
 | `docs/i18n/` | 语言包说明和 JSON 模板 |

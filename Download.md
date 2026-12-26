@@ -8,6 +8,8 @@ Choose an asset from [GitHub Releases](https://github.com/SELFEMO/ClipAnchor/rel
 
 ### Choose a package
 
+The latest stable version is [v2.0.1](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v2.0.1). The v2.1.0 [Quick Entry](Usage#quick-entry) feature is still in development and is absent from these downloads.
+
 The table shows what the **v2.0.1 source** can build. Choose a file that actually appears under the release you want. For example, [release-v1.0.2](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v1.0.2) includes both macOS DMGs and only x64 packages for Windows and Linux. Its Homebrew recipes cover Apple Silicon and Linux x64.
 
 | System | Architecture | Package to choose |
@@ -95,6 +97,8 @@ If a package is unavailable, see [Development](Development#english) for prerequi
 请到 [GitHub Releases](https://github.com/SELFEMO/ClipAnchor/releases) 选择文件，也可通过[官网](https://selfemo.github.io/ClipAnchor/)识别平台。替换旧版前先看发行说明并[备份实际数据目录](Data#简体中文)。已经使用 Tap 的用户请先看 [Homebrew](#homebrew-1)。
 
 ### 选择安装包
+
+最新正式版为 [v2.0.1](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v2.0.1)。[快捷键入](Usage#快捷键入)属于仍在开发的 v2.1.0，当前正式安装包尚未包含该功能。
 
 下表列出 **v2.0.1 源码**能构建的包。下载时请以所选版本实际列出的文件为准。例如，[release-v1.0.2](https://github.com/SELFEMO/ClipAnchor/releases/tag/release-v1.0.2) 提供 macOS 双架构 DMG，Windows 和 Linux 仅有 x64 包。该版本的 Homebrew 配方支持 Apple Silicon 和 Linux x64。
 

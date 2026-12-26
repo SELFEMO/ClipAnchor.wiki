@@ -24,6 +24,7 @@ Pause listening to skip both paths. Resuming starts from the current clipboard a
 | Content | How to use it |
 |---|---|
 | Text | Pin a reference, edit a snippet or double-click a history row to copy it. |
+| [Quick Entry](Usage#quick-entry) in v2.1.0 (in development) | On Windows and macOS, paste one of your two most recent text records or ten frequent snippets into the active field. Saved snippets are independent of Favorites and history cleanup. |
 | Images | Keep a screenshot visible. Back up the image resources along with the database. |
 | Files and folders | Reuse a path or a mixed selection. Keep the original files and folders available. |
 
@@ -55,6 +56,7 @@ For language, theme, scaling and animation controls, open [Settings](Settings#en
 | 内容 | 用法 |
 |---|---|
 | 文本 | 钉住参考信息、编辑片段，或双击历史记录重新复制。 |
+| [快捷键入](Usage#快捷键入)（v2.1.0 开发版） | 在 Windows 或 macOS 上，将最近两条文本记录或十条常用片段之一粘贴到当前输入框。保存的片段独立于收藏，清理历史后仍会保留。 |
 | 图片 | 让截图留在屏幕上。备份时同时保存图片资源与数据库。 |
 | 文件和文件夹 | 复用单个路径或多选内容。原文件和目录需要保留在可访问的位置。 |
 
